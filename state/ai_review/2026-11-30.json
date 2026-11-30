@@ -1,0 +1,116 @@
+{
+ "kind": "daily",
+ "date": "2026-11-30",
+ "at": "2026-11-30T22:54:53+08:00",
+ "usd": 0.999,
+ "severity": "注意",
+ "summary": "2026-11-30 当天两条线的清单本身没错：两条线 run_meta.date 都是 2026-11-30，dry=false，mail_sent 和 sent 标记都在，推送成功，模型没有重训，已训练 22 天。有四件事要注意，都不影响当天清单。(1) 两条线都晚了几个小时才跑。本机从北京 09:14 到 22:18 没有任何触发，长期调整突破该 17:58 发，实际 22:23:36 才发；起涨预测 22:52:55 发出。(2) 11 月 21 个交易日里，有 8 天两条线都没有清单也没有 sent 标记：11-10、11、12、17、18、19、25、26。(3) 打分分布漂移告警触发：≥97 分的有 1791 只，是前 27 天最多那天（925 只）的 1.9 倍，和 11-27、11-30 两天全市场普涨对得上。这只影响模型影子清单，清单 A 按 20 日涨幅排，不受影响。(4) 最近 12 份清单没有一份已定真值，今天比不了命中率和基准。",
+ "checked": [
+  "1 两条线 run_meta.date=2026-11-30=目标日，dry=false，mail_sent 和 sent_marker 都在（state/sent/breakout_2026-11-30.json、pullback_2026-11-30.json 已核）",
+  "2 起涨预测：候选 5383 只、剔除 352 只、剩 5031 只、short_excluded=0、refit_rejected=false、drift_note 已触发、模型 11-08 训练（22 天，<30）、update_status 里 short 28 只（26 只新股）",
+  "3 日志尾：两条线退出码 0，推送成功；本机计划任务的敲门记录里北京 09:14 到 22:18 是空的；没有超时，没有接手旧实例",
+  "4 清单 A 板块：主板 7、创业板 2、科创板 1；连续天数 2 天的 8 只、1 天的 2 只",
+  "5 真值：最近 12 份都没定（11-03 已过 19 根，下一个交易日定）；truth_by 合计 329 只命中 10.6%",
+  "6 push_status ok；regime_10d 里 11-20、11-27、11-30 是极端日",
+  "7 AI 用量：当天 0 美元，本月 12.31 / 100 美元，没到警戒线",
+  "补充：state/sent 和 data/breakout/2026-11 逐日对照，找出 8 个缺发的交易日"
+ ],
+ "findings": [
+  {
+   "severity": "注意",
+   "where": "tools/local_flow_breakout.log（计划任务敲门记录）+ out_pullback/mail_sent.json",
+   "evidence": "[2026-11-30T09:14:35] 那次判的是「目标日 2026-11-27 已经跑完，跳过」，之后下一条就是 [2026-11-30T22:18:12]，中间一次触发都没有。起涨预测 22:18:34 启动，22:52:55 发信。长期调整突破 22:22:59 启动，mail_sent.at=22:23:36，比 send_at 17:58 晚了 4 小时 25 分。",
+   "why": "北京 16:30 和 17:40 两个自动开跑时刻机器都不在线，补跑窗口兜住了。当天清单是对的，但长期调整突破没在 17:58 发；20:30 云端托底检查那时两条线都没 sent 标记，应该已经发过提醒。",
+   "suggestion": "看邮件顶部有没有印「补发于」。确认 11-30 白天是关机还是睡眠。"
+  },
+  {
+   "severity": "注意",
+   "where": "state/sent/ 和 data/breakout/2026-11/（11 月逐日对照）",
+   "evidence": "regime_daily 有 11-17、18、19、25、26 的行情，说明是交易日；score_stats 和 truth 里没有 11-10、11、12、17、18、19、25、26 这 8 天。state/sent 只有 13 天（11-02~06、09、13、16、20、23、24、27、30），两条线都缺那 8 天。日志里 [2026-11-25T09:44:34] 之后下一条是 [2026-11-29T00:05:10]，中间没有记录。",
+   "why": "11 月 21 个交易日有 8 天（38%）两条线都没出清单，补跑窗口最晚到次日 08:30，已经永久缺了。truth 和成绩的样本也跟着缺天。和 11-24 复盘提的「机器不醒」是同一个问题，还没解决。",
+   "suggestion": "见流程提案：开 WakeToRun，控制台显示本月缺发天数。"
+  },
+  {
+   "severity": "注意",
+   "where": "breakout run_meta.drift_note / state/breakout/score_stats.jsonl",
+   "evidence": "「当天 ≥97 分 1791 只，超过近 27 天最多的 925 只的 1.5 倍」。≥97 分只数近几天：11-20 630、11-27 925、11-30 1791；top10_p_mean 0.534 / 0.618 / 0.662。同期 regime：11-27 涨的占 96.5%、涨停 491 只、中位 +6.887%；11-30 涨的占 88.85%、成交 23313 亿（比 5 日均量 +50%）。",
+   "why": "模型的分数会跟着全市场普涨整体抬高，普涨日里「≥97 分」这条线等于没筛。现在只影响影子清单和邮件抬头，清单 A 按 20 日涨幅排，不受影响。另外，27 天的基线里 11-06 之前的 15 天来自 2026-10-07 那个旧模型，拿两个模型的分数放在一起比。",
+   "suggestion": "漂移基线只取同一个 model_date 的天数，抬头写上当天全市场涨的占比。"
+  },
+  {
+   "severity": "注意",
+   "where": "breakout run_meta.n_qualified",
+   "evidence": "run_meta.n_qualified=null，score_stats 同一天写的是 n_qualified=1791，日志里也是「>=97 分 1791 只」。11-24 复盘已经提过这件事，今天还是 null。",
+   "why": "run_meta 和 score_stats 两处口径对不上，每日复盘没法从 run_meta 直接拿这个数比。",
+   "suggestion": "见代码提案。"
+  },
+  {
+   "severity": "注意",
+   "where": "state/breakout/score_stats.jsonl 的 n_ok 列",
+   "evidence": "10-16 n_ok=12，10-19 n_ok=4777。10-19 换成规则排序后，n_ok 的意思从「过分数线又没被剔除」变成了「全市场没被剔除」。",
+   "why": "60 天窗口里 n_ok 前后是两种口径，对照分布判异常时，10-19 之前那几天要排除。今天 5031 和 11-23 到 11-27 的 4956~5018 是同一口径，不算异常。",
+   "suggestion": "复盘取分布时只用 10-19 之后的 n_ok。"
+  },
+  {
+   "severity": "正常",
+   "where": "breakout update_status.json",
+   "evidence": "requested 5576 只，appended 5460 只，short 28 只，其中新股 26 只，非新股只有 002731、301139；missing 0 只，merge_check 期望 5542 行、实际 5542 行、lost 0；目标日覆盖 99.9%。",
+   "why": "新股不算进 50 只的上限；非新股只缺 2 只，补数据正常。",
+   "suggestion": ""
+  },
+  {
+   "severity": "正常",
+   "where": "breakout model / refit_status",
+   "evidence": "fit_date 2026-11-08，到今天 22 天（<30），日志写「用已有模型」；refit_status accepted=true，新模型 top10 0.258，旧模型 0.175。",
+   "why": "没有到期，也没有重训，和规定一致。按 30 天算，下一次重训在 2026-12-08 前后。",
+   "suggestion": ""
+  },
+  {
+   "severity": "正常",
+   "where": "breakout list_a",
+   "evidence": "主板 7、创业板 2、科创板 1、北交所 0；连续 2 天的 8 只、1 天的 2 只，n_streak3=0；20 日涨幅从 0.903 到 1.452。",
+   "why": "没有集中到一个板块；主板占 70%，和最近几天差不多。20 日涨幅都在 90% 以上，是 11-27 之后普涨的结果。",
+   "suggestion": ""
+  },
+  {
+   "severity": "正常",
+   "where": "pullback run_meta / log",
+   "evidence": "全市场 5542 只，当天倍量大阳线 142 只，二次进攻 0 只，清单 A 0 只、B 0 只；同口径 59 次，约每月 1.4 次；28 只今天没拉到日线判不了，其中 26 只是新股。",
+   "why": "空榜是这条线的常态，产物和发信都到位。",
+   "suggestion": ""
+  },
+  {
+   "severity": "注意",
+   "where": "truth_recent_lists / regime_10d.base20",
+   "evidence": "12 份清单 final 全是 false；11-03 已过 19 根，下一个交易日能定。regime 近 10 天的 base20 全是 null。truth_by 合计 329 只、命中 35 只、10.6%，这里没写是哪种口径，没有基准，也分不出哪些是 10-19 之前的模型时期。",
+   "why": "今天比不了买得到口径的命中率和基准，不是故障。等 11-03 那份定了，再看 hit_rate_open 和 base_open_final。",
+   "suggestion": "truth_by 按 rule=ret20 之后的清单单独出一行。"
+  }
+ ],
+ "proposals": [
+  {
+   "type": "process",
+   "title": "交易日下午让机器醒着，并让缺发天数在控制台看得见",
+   "detail": "先确认 11-25 09:44~11-29 00:05、11-30 09:14~22:18 这两段是关机还是睡眠。如果是睡眠：在 tools/setup_tasks.ps1 给 DailyReport-Local-Evening 和 DailyReport-Local-Pullback 开 WakeToRun，电源选项里允许唤醒定时器。如果是关机：只能在北京 16:30 前开机。控制台首页那行系统状态加一项「本月缺发 N 个交易日」，数法是交易日历减 state/sent。",
+   "expected_effect": "11 月那样 8 个交易日两条线都没发、长期调整突破隔几个小时才补发的情况会减少；缺发会在控制台上直接显示出来，不用等复盘去翻。",
+   "risk": "笔记本合盖放包里时被唤醒，会耗电发热；关机的情况这个办法解决不了。",
+   "how_to_verify": "连续 5 个交易日，看 mail_sent.at：起涨预测在 17:00~18:00，长期调整突破在 17:58 前后。"
+  },
+  {
+   "type": "code",
+   "title": "rule=ret20 时 run_meta 照样写 n_qualified",
+   "detail": "src/breakout/daily.py 写 run_meta 时，把影子模型 ≥SCORE_MIN 的只数（日志里「>=97 分 1791 只」那个数）写进 n_qualified，不再写 null。",
+   "expected_effect": "run_meta 和 score_stats 口径一致，每日复盘可以直接比。",
+   "risk": "run_meta 结构变了，要确认 export._same_rule 和 gui 不按 null 分支判断规则样式；改完跑 selftest_breakout 和 selftest_gui。",
+   "how_to_verify": "下一天的 run_meta.n_qualified 等于 score_stats 同一天的值。"
+  },
+  {
+   "type": "code",
+   "title": "漂移告警的基线只取同一个模型，抬头带上全市场涨跌",
+   "detail": "src/breakout/daily.py 的 drift_note：基线只取和当天 model_date 相同的天数，不足 10 天时写明基线天数少。告警句子后面附上当天 regime 的涨的占比和中位涨跌（state/regime_daily.jsonl），比如 11-30 就是「涨的占 88.85%、中位 +3.003%」。",
+   "expected_effect": "不再拿旧模型的分数当基线；用户一眼能看出这次漂移是不是普涨日带出来的。",
+   "risk": "刚换模型那几天基线天数少，告警可能多发或少发；只改提示文字，不改选票。",
+   "how_to_verify": "用 11-20、11-27、11-30 的 score_stats 重算告警文字，基线天数应该只算 11-06 之后的日子。"
+  }
+ ]
+}
