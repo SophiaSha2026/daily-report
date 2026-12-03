@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-02-daily-1",
+ "date": "2026-12-02",
+ "status": "pending",
+ "created": "2026-12-03T10:16:34+08:00",
+ "type": "process",
+ "title": "在 12-03 15:00 前手动补跑长期调整突破 12-02",
+ "detail": "控制台手动点长期调整突破（不要用试跑）。15:00 之前 last_closed 仍是 12-02，跑完核对 out_pullback/run_meta.json 的 date=2026-12-02、state/sent/pullback_2026-12-02.json 存在",
+ "expected_effect": "补上 12-02 的长期调整突破清单和存档。过了收盘，目标日就变成 12-03，12-02 就补不了了",
+ "risk": "邮件顶部会印「补发于」，用户会收到一封晚到的信",
+ "how_to_verify": "state/sent/pullback_2026-12-02.json 存在，data/pullback/2026-12/pullback_2026-12-02.parquet 已落盘"
+}

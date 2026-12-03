@@ -1,0 +1,120 @@
+{
+ "kind": "daily",
+ "date": "2026-12-02",
+ "at": "2026-12-03T10:16:34+08:00",
+ "usd": 0.951,
+ "severity": "严重",
+ "summary": "起涨预测 2026-12-02 已发：日期对得上、不是试跑、mail_sent 和 sent 标记都在。但发信时间是 2026-12-03 10:14:53，比最晚的次日 08:30 晚了 1 小时 45 分，从运行时刻看是手动跑的。长期调整突破 12-02 没跑：run_meta 和 mail_sent 都停在 2026-11-30，sent 标记不在。12-01 两条线都没有清单（state/sent 和 data/ 下都没有 12-01 的文件，git 里有 alert: evening 2026-12-01 和 alert: evening 2026-12-02 两次云端提醒）。起涨预测的数字本身正常：剔除 353 只，n_ok 5021，没剔掉日线不齐的票，没重训，没报漂移，模型 24 天。另外 update_status 还是 11-30 那份，A 榜 10 只全部是连续 1 天。这两点要核一下。",
+ "checked": [
+  "1 两条线 run_meta.date / dry / mail_sent / sent_marker",
+  "2 起涨预测 n_qualified / n_ok / rejected / short_excluded、refit、drift、模型年龄、update_status",
+  "3 两条线日志尾",
+  "4 清单 A 板块和连续天数",
+  "5 真值 hit_rate_open 对基准",
+  "6 推送状态、regime_10d",
+  "7 AI 用量",
+  "附：state/sent 和 data/ 下 11~12 月的文件，看漏跑了哪几天"
+ ],
+ "findings": [
+  {
+   "severity": "严重",
+   "where": "长期调整突破 / out_pullback/run_meta.json、state/sent",
+   "evidence": "pullback.run_meta.date=2026-11-30，mail_sent.date=2026-11-30（at 2026-11-30T22:23:36），sent_marker=false。state/sent 下没有 pullback_2026-12-02.json，data/pullback/ 下也没有 2026-12 的目录",
+   "why": "目标日 12-02 的长期调整突破没扫描也没发信。现在是 12-03 10:14，自动窗口 08:30 已经关了，计划任务不会再补。等到 12-03 15:00 收盘后，目标日就变成 12-03，12-02 这份就永远没有了"
+  },
+  {
+   "severity": "严重",
+   "where": "两条线 / 2026-12-01 漏跑",
+   "evidence": "state/sent 里有 breakout_2026-11-30、breakout_2026-12-02，中间没有 12-01；data/breakout/2026-12 下只有 breakout_2026-12-02.parquet；pullback 两天都没有。git 里有 alert: evening 2026-12-01 和 alert: evening 2026-12-02 两次云端托底提醒。regime_10d 里有 12-01 这天（n=5534），说明 12-01 是交易日",
+   "why": "12-01 两条线都没发出清单。11 月还漏了 11-10~11-12、11-17~11-19、11-25~11-26，这些天在 state/sent 里同样没有标记。漏发已经是常态，不是偶发"
+  },
+  {
+   "severity": "注意",
+   "where": "起涨预测 / 发信时刻",
+   "evidence": "mail_sent.at=2026-12-03T10:14:53+08:00，STEP 3 从 10:10:10 开始；FLOWS 的窗口到次日 08:30 就关",
+   "why": "清单内容和目标日对得上，但比承诺的 17:00 后晚了约 17 小时，比最晚的次日 08:30 也晚了。从时刻看是窗口关闭后手动跑出来的，所以计划任务那条自动路径在 12-02 晚上实际没起作用"
+  },
+  {
+   "severity": "注意",
+   "where": "起涨预测 STEP 2 / state/breakout/update_status.json",
+   "evidence": "日志：「09:57:58 update_status.json 是 2026-11-30 的，不是 2026-12-02」。材料里 update_status.date=2026-11-30，short 28 只是 11-30 的账。日线覆盖检查是过的：12-02 有 5536 行，前一日 12-01 有 5534 行，99.7%",
+   "why": "日线确实补到了 12-02，所以当天清单没错。但这一天日线没补齐的票、新股、merge_check 都没有记账，run_meta.short_excluded=0 也就无从核对：没补齐的那约 17 只（全表 5553 只，12-02 有行的 5536 只）是不是该剔除，查不到依据。同一笔账在教训 42 里出过事"
+  },
+  {
+   "severity": "注意",
+   "where": "清单 A / 连续天数",
+   "evidence": "list_a 10 只 streak 全部为 1，n_streak3=0；12-01 没有清单文件",
+   "why": "如果连续天数是按交易日历往回数存档清单，那么 12-01 缺一份清单，就会把所有在 11-30 也上过榜的票重置成首日。MIN_STREAK=1 不影响谁入选，但邮件里的连续天数和 truth_by.streak 的分桶会被污染。我没能读 11-30 的清单来核对两天的重叠（命令没被批准），所以这一条是推断"
+  },
+  {
+   "severity": "注意",
+   "where": "起涨预测 / 模型影子打分分布（score_stats）",
+   "evidence": "12-02 n_qualified=4，top10_p_mean=0.2497，是 60 天里最低的（之前最低是 11-09 的 0.2648）。前两个有数的交易日是 11-27 的 925 只 / 0.618 和 11-30 的 1791 只 / 0.662。drift_note 为空，drift_baseline_days=28",
+   "why": "模型只出影子清单，不影响清单 A。但够格只数从 1791 掉到 4，波动近 450 倍，漂移检测一次都没触发，说明它的阈值对这种随大盘整体平移的情况不敏感。另外 run_meta.n_qualified 是 null，score_stats 记的是 4，同一个量在两处口径不一致"
+  },
+  {
+   "severity": "正常",
+   "where": "起涨预测 / run_meta、模型",
+   "evidence": "date=2026-12-02，dry=false，rule=ret20，n_candidates 5374 − rejected 353 = n_ok 5021。近期 n_ok 在 4956~5031 之间，这个数在范围内。short_excluded=0，refit_rejected=false，model.fit_date=2026-11-08（到 12-02 是 24 天，到期日 12-08），日志「用已有模型（2026-11-08 训练，25 天前，49 个特征）」，指纹没变，没有重训",
+   "why": "数字闭合，没有不该重训时重训的情况。距 30 天到期还有 6 天"
+  },
+  {
+   "severity": "正常",
+   "where": "起涨预测 / 日志尾",
+   "evidence": "没有 WARNING / ERROR / 超时 / 接手。20:58~21:10 是 build.py 按本机美东时间打的日志（相当于北京 09:58~10:10，这是教训 39 写明的例外），和前后的北京时间对得上。「共同起点 2023-04-10 砍掉 63 个交易日」是常驻提示。最后一行「已推送: sent: breakout 2026-12-02」",
+   "why": "运行本身完整，四步都有产物"
+  },
+  {
+   "severity": "正常",
+   "where": "清单 A / 板块",
+   "evidence": "主板 5 只（600410 603324 002197 002579 000158），创业板 3 只（301391 300324 301395），科创板 2 只（688629 688820），北交所 0 只。ret20 在 +85%~+125% 之间",
+   "why": "没有集中在单一板块"
+  },
+  {
+   "severity": "正常",
+   "where": "真值",
+   "evidence": "只有 11-04 这一份已定：hit_rate_open 0.40（4/10），同期基准 base_open_final 0.0134。累计 349 只，命中率 12.0%，置信区间 9.0%~15.9%",
+   "why": "已定的样本只有一份，看不出趋势。11-05 之后的都没满 20 根"
+  },
+  {
+   "severity": "正常",
+   "where": "推送 / 市场环境 / AI 用量",
+   "evidence": "push_status ok=true，时间 2026-12-03T10:14:57。regime：11-20 上涨占比 5.6%、中位涨幅 −5.08%；11-27 上涨占比 96.5%、涨停 491 只、中位涨幅 +6.89%；11-30 成交 23322 亿；12-02 上涨占比 68%、中位涨幅 +0.91%，正常。base20 十天都是 null，因为不满 20 根，属正常。AI 用量 today_n=0，month_n=0，warn=false",
+   "why": "今天的市场指标没有极端值，近两周波动大。AI 没超警戒线。日 / 月调用次数都是 0，说明到快照时刻 ai_review --daily 还没跑（或者在推送之后才跑），不影响清单"
+  }
+ ],
+ "proposals": [
+  {
+   "type": "process",
+   "title": "在 12-03 15:00 前手动补跑长期调整突破 12-02",
+   "detail": "控制台手动点长期调整突破（不要用试跑）。15:00 之前 last_closed 仍是 12-02，跑完核对 out_pullback/run_meta.json 的 date=2026-12-02、state/sent/pullback_2026-12-02.json 存在",
+   "expected_effect": "补上 12-02 的长期调整突破清单和存档。过了收盘，目标日就变成 12-03，12-02 就补不了了",
+   "risk": "邮件顶部会印「补发于」，用户会收到一封晚到的信",
+   "how_to_verify": "state/sent/pullback_2026-12-02.json 存在，data/pullback/2026-12/pullback_2026-12-02.parquet 已落盘"
+  },
+  {
+   "type": "process",
+   "title": "查 12-01 和 12-02 晚上计划任务为什么没起作用",
+   "detail": "在控制台排期页 / tasks_panel 看 DailyReport-Local-Evening 和 DailyReport-Local-Pullback 在 12-01、12-02 两晚最近几次敲门的结果码，还有机器那两晚开没开机、插没插电。11 月有 8 个交易日两条线都没发（11-10~12、11-17~19、11-25~26），先确认是没开机，还是任务被停用 / 敲门失败",
+   "expected_effect": "把漏发分成「机器没开」和「任务坏了」两类，后者可以修",
+   "risk": "无",
+   "how_to_verify": "/api/tasks 能看到 12-01、12-02 16:30 之后的 LastRunTime 和 LastTaskResult"
+  },
+  {
+   "type": "code",
+   "title": "日线已覆盖目标日时，stage_update 也要落当天的 update_status",
+   "detail": "src/breakout/backfill.py 的 stage_update：日线已经覆盖目标日、提前返回的那条分支，也要写一份 date=目标日的 update_status（short 和 new_codes 按当日日线重算，merge_check 照做）。src/local_run.py 的流程门对「update_status 日期 ≠ 目标日」现在只打一行日志，改成写进 run_meta（比如 update_status_stale=true），邮件抬头和控制台能看到",
+   "expected_effect": "short_excluded、日线没补齐的那十几只和 merge_check 每天都有当天的账，审计能对上",
+   "risk": "改的是 backfill 的写状态路径，要跑 selftest_breakout 和 e2e_check",
+   "how_to_verify": "下一次正常运行后，update_status.json 的 date 等于目标日，日志里不再出现「不是 <目标日>」"
+  },
+  {
+   "type": "code",
+   "title": "连续天数遇到漏跑那天要标出来",
+   "detail": "在 src/breakout/daily.py 里算 streak 的地方，如果往回数时碰到一个交易日没有存档清单（比如这次的 12-01），就在 run_meta 记一个 streak_gap 日期，邮件里连续天数标「中断」，不要静默归 1。truth_by.streak 分桶时剔除这类行",
+   "expected_effect": "漏跑日不再把整榜的连续天数伪造成首日，按连续天数的成绩统计不被污染",
+   "risk": "只改展示和统计口径，不改入选（MIN_STREAK=1）",
+   "how_to_verify": "拿 12-02 的清单对照 11-30 的清单，看有没有重叠的票；有的话，修完后应显示为中断而不是 1"
+  }
+ ]
+}

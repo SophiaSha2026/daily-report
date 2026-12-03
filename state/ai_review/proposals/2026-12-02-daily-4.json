@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-02-daily-4",
+ "date": "2026-12-02",
+ "status": "pending",
+ "created": "2026-12-03T10:16:34+08:00",
+ "type": "code",
+ "title": "连续天数遇到漏跑那天要标出来",
+ "detail": "在 src/breakout/daily.py 里算 streak 的地方，如果往回数时碰到一个交易日没有存档清单（比如这次的 12-01），就在 run_meta 记一个 streak_gap 日期，邮件里连续天数标「中断」，不要静默归 1。truth_by.streak 分桶时剔除这类行",
+ "expected_effect": "漏跑日不再把整榜的连续天数伪造成首日，按连续天数的成绩统计不被污染",
+ "risk": "只改展示和统计口径，不改入选（MIN_STREAK=1）",
+ "how_to_verify": "拿 12-02 的清单对照 11-30 的清单，看有没有重叠的票；有的话，修完后应显示为中断而不是 1"
+}
