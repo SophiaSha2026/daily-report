@@ -28,3 +28,4 @@
 {"date": "2026-11-27", "n_qualified": 925, "n_ok": 4956, "n_eligible": 5348, "top10_p_mean": 0.6182575815519055, "model_date": "2026-11-08", "dry": false}
 {"date": "2026-11-30", "n_qualified": 1791, "n_ok": 5031, "n_eligible": 5424, "top10_p_mean": 0.6616687789019489, "model_date": "2026-11-08", "dry": false}
 {"date": "2026-12-02", "n_qualified": 4, "n_ok": 5021, "n_eligible": 5416, "top10_p_mean": 0.24967955735798214, "model_date": "2026-11-08", "dry": false}
+{"date": "2026-12-03", "n_qualified": 1, "n_ok": 5025, "n_eligible": 5421, "top10_p_mean": 0.21005620558110744, "model_date": "2026-11-08", "dry": false}

@@ -1,0 +1,133 @@
+{
+ "kind": "daily",
+ "date": "2026-12-03",
+ "at": "2026-12-03T16:56:03+08:00",
+ "usd": 1.004,
+ "severity": "严重",
+ "summary": "2026-12-03 这次起涨预测的运行是对的：run_meta.date=目标日，dry=false，邮件 16:54:17 发出，sent 标记已写，推送成功，日志里没有 WARNING / ERROR / 超时 / 接手，清单 A 10 只里没有一只靠快照补日线。12-03 的长期调整突破还没到时间：16:51 那次触发的日志写着「还没到自动开跑时刻 17:40」，所以 run_meta 停在 11-30、sent_marker=false 都正常。判「严重」是因为翻到了更早的漏发：长期调整突破 12-01、12-02 两天都没有 sent 标记，也没有 pullback parquet，补发窗口已经关了。起涨预测 12-02 是 12-03 10:14 手动补跑的（已过 08:30 窗口），12-01 没发。11 月还有 7 个交易日两条线都没有产物。",
+ "checked": [
+  "1 run_meta 日期 / dry / mail_sent / sent_marker（两条线）",
+  "1b state/sent 和 data/{breakout,pullback}/2026-11~12 逐日对照交易日",
+  "2 n_ok / rejected / n_candidates / short_excluded / n_qualified 对照 score_stats_60d",
+  "2 refit_status / drift_note / model.fit_date 年龄",
+  "2 update_status 的 short / filled / merge_check",
+  "3 两条线日志尾（含 tools/local_flow_pullback.log 最后几行）",
+  "4 清单 A 板块构成和连续天数",
+  "5 truth_recent_lists 和 truth_by",
+  "6 push_status、regime_10d",
+  "7 ai_usage"
+ ],
+ "findings": [
+  {
+   "severity": "严重",
+   "where": "长期调整突破 / state/sent、data/pullback/2026-12",
+   "evidence": "state/sent 里 pullback 最新的是 pullback_2026-11-30.json，没有 12-01、12-02。data/pullback/2026-12/ 下一个文件都没有。pullback run_meta.date=2026-11-30，11-30 那次是 22:22:59 才起跑的。",
+   "why": "12-01 和 12-02 这两个目标日的补发窗口（到次日 08:30）都已关闭，长期调整突破这两天没发清单，面板日期下拉里也会缺这两天。",
+   "suggestion": "确认这两天有没有收到 evening_check 的 20:30 提醒。要补的话手动跑 local_run --flow pullback 并指定这两个目标日；当天形态成立的话，这两天的清单 A 需要单独看。"
+  },
+  {
+   "severity": "严重",
+   "where": "起涨预测 / state/sent/breakout_2026-12-02.json；两条线 11 月产物",
+   "evidence": "breakout_2026-12-02.json 的 at=2026-12-03T10:14:54+08:00，晚于 08:30 窗口；没有 breakout_2026-12-01。11-10、11-11、11-12、11-17、11-18、11-19、11-25、11-26 两条线都没有 sent 也没有 parquet，但 regime_10d 里有 11-25、11-26、12-01 这三个交易日，truth 的 bars 也对得上。",
+   "why": "近一个月有 9 个交易日起涨预测没发（12-01 加 11 月 8 天），12-02 是窗口关了之后人工补的。补的时候只补了起涨预测，没补长期调整突破，这才有了上一条的 12-02 缺口。",
+   "suggestion": "以后人工补跑时，两条线一起补。"
+  },
+  {
+   "severity": "注意",
+   "where": "起涨预测 STEP 2 / update_status",
+   "evidence": "short 49 只，其中 25 只除权票用腾讯快照补了当天（filled_codes 含 002708）。剩 24 只没拉到 12-03，其中 22 只是新股，老票只有 002731、301139。merge_check 是 ok，lost=0。",
+   "why": "当天结果没错：清单 A 10 只都不在 short 里，short_excluded=0。但清单 B 里的 002708 光洋股份当天那根 K 线是快照补的，前面的历史还是除权前的复权口径，它的 rise / drop 两个数可能有偏差，下次全量重拉后会自己修正。",
+   "suggestion": "明天看 002708 是否已经整段重拉到位（是否离开 short）。"
+  },
+  {
+   "severity": "注意",
+   "where": "起涨预测 STEP 3 / model.json、refit_status",
+   "evidence": "fit_date=2026-11-08，日志写「25 天前」；model_max_age_days=30。refit_status.accepted=true（新模型 top10 0.258 对旧模型 0.175）。refit_rejected=false。",
+   "why": "今天不该重训，也确实没重训，这是对的。按 30 天算，大约 12-08 到期，那天流程会走 refit_chain 并做重训验收。",
+   "suggestion": "12-08 前后核 refit_status.at 和 accepted，看验收结果。"
+  },
+  {
+   "severity": "注意",
+   "where": "起涨预测 / score_stats.jsonl（模型影子清单）",
+   "evidence": "今天 n_qualified=1，top10_p_mean=0.2101，是 60 天里最低（之前最低是 12-02 的 0.2497）。11-27 和 11-30 分别是 925 只和 1791 只，0.618 和 0.662。日志写「模型影子清单 0 只（>=97 分 1 只）」。drift_note 为空。",
+   "why": "分数分布一周内从极高掉到极低，和 11-27 到 11-30 那波暴涨（涨停 491 只）之后回落的节奏一致。只影响影子清单，邮件清单 A 走的是 ret20 规则，不受影响。drift_note 今天为空也符合规则：只有连续 5 天 0 只或者超过最大值 1.5 倍才报。但 11-30 的 1791 已经超过 1.5×925=1387.5，那天应该报过一次，这份材料里看不到 11-30 的 drift_note。",
+   "suggestion": "查 out_breakout 历史或 data/breakout/2026-11/breakout_2026-11-30 的 run_meta，确认 11-30 的 drift_note 有没有触发。"
+  },
+  {
+   "severity": "正常",
+   "where": "起涨预测 run_meta 对照 score_stats",
+   "evidence": "n_candidates 5383 = n_ok 5025 + rejected 358。近 30 个交易日 n_ok 在 4777~5031 之间。run_meta.n_qualified=null，是 daily.py:1141 在 rule=ret20 时故意写成 None。score_stats 里同一天记的是 1。",
+   "why": "口径一致，数字对得上，n_qualified=null 不算缺数。",
+   "suggestion": ""
+  },
+  {
+   "severity": "注意",
+   "where": "起涨预测 / 清单 A 构成",
+   "evidence": "板块：主板 4（600410、000158、002197、002642），创业板 4（301391、301395、300324、301316），科创 2（688629、688820），北交所 0。连续天数：8 只连续 2 天，2 只首日，n_streak3=0。ret20 在 71.7%~107.6% 之间。",
+   "why": "板块不集中。但从名称看，华胜天成、常山北明、证通电子、荣联科技、旋极信息、慧博云通 6 只都偏 IT / 软件题材，同涨同跌的风险高。8 只连续 2 天，说明和 12-02 的清单基本是同一批票。",
+   "suggestion": ""
+  },
+  {
+   "severity": "注意",
+   "where": "起涨预测 / truth_recent_lists、truth_by",
+   "evidence": "最近只有 11-05 一份清单已定：买得到口径 2/10=20%，同期基准 1.36%；收盘口径 1/10，基准 0.94%。其余 11 份 bars<20，还没定。truth_by 总体 43/359=12.0%（CI 9.0%~15.7%）。北交所 0/22。",
+   "why": "只有一份清单定了，样本量太小，下不了结论。北交所 0/22 是老问题，置信区间上界 14.9%。",
+   "suggestion": ""
+  },
+  {
+   "severity": "注意",
+   "where": "STEP 2 build.py 日志",
+   "evidence": "「共同起点 2023-04-10 砍掉了 63 个交易日（全期最大 5548 只，起点当天 4998 只）……要核一下是不是该跑 backfill --stage refresh」。日志时间显示成 03:37~03:49，是 build.py 用本机时间的已知例外（教训 39）。",
+   "why": "这条提示每天都会出，不影响当天清单。但特征表每天重建要 12 分钟（16:37 到 16:49）。",
+   "suggestion": ""
+  },
+  {
+   "severity": "注意",
+   "where": "regime_daily.jsonl 最近 10 天",
+   "evidence": "11-20 上涨占比 5.6%，中位涨幅 -5.08%，跌停 86。11-27 上涨占比 96.5%，中位 +6.89%，涨停 491。11-30 成交 2.33 万亿，turnover_chg5 +50%。12-03 中位 +0.56%，涨停 93，跌停 18。",
+   "why": "这 10 天里有两次极端行情。20 日涨幅前 10 的票正好集中在这波反弹里，后面 20 天的真值会受这波反弹影响。没有数据错误。",
+   "suggestion": ""
+  },
+  {
+   "severity": "正常",
+   "where": "push_status、ai_usage、日志尾",
+   "evidence": "push ok，at 16:54:21。AI 今日 $0.95、本月 $0.95，警戒线 10 / 100，warn=false。日志里没有 WARNING、ERROR、超时、接手。STEP 4 花了 2 分 43 秒（16:51:32 到 16:54:15），和当天 1 次 AI 调用对得上。",
+   "why": "",
+   "suggestion": ""
+  }
+ ],
+ "proposals": [
+  {
+   "type": "process",
+   "title": "补发后核对两条线都补齐",
+   "detail": "人工补跑某一天时，对照 state/sent 看两条线是不是都有 <线>_<日>.json。12-02 只补了起涨预测（12-03 10:14），长期调整突破就漏了。",
+   "expected_effect": "不再出现一条线补了、另一条线静默缺失的情况",
+   "risk": "无",
+   "how_to_verify": "state/sent 下 breakout_ 和 pullback_ 的日期集合相同（pullback 从 2026-09-28 起）"
+  },
+  {
+   "type": "code",
+   "title": "控制台显示近 20 个交易日的漏发天数",
+   "detail": "在 src/gui/status.py 加一项：按交易日历取近 20 个交易日，减去 local_run.START 之前的日子，逐日查 state/sent/<线>_<日>.json，首页卡片上每条线显示「近 20 天漏 N 天」和具体日期。evening_check.yml 只看当天目标日，看不出已经积累了 9 天漏发。",
+   "expected_effect": "像 11 月这样累计 9 个交易日没发的情况，能在首页上直接看到",
+   "risk": "交易日历取不到时要显示「不知道」，不能显示 0",
+   "how_to_verify": "selftest_gui 加一个用例：造一个缺 12-01 sent 的临时 state，断言 N=1"
+  },
+  {
+   "type": "process",
+   "title": "核对 evening_check 这几天有没有发提醒",
+   "detail": "去 GitHub Actions 看 12-01、12-02 以及 11-25、11-26 这几天 evening_check 的运行结果，再到收件箱核对有没有收到提醒。如果那几天提醒都发了但没人处理，问题在处理流程；如果没发，就是第三层托底失效了。",
+   "expected_effect": "弄清楚漏发是因为提醒没到，还是提醒到了没人处理",
+   "risk": "无",
+   "how_to_verify": "gh run list --workflow evening_check.yml --limit 30"
+  },
+  {
+   "type": "process",
+   "title": "12-08 前后盯一下模型重训验收",
+   "detail": "模型 12-08 前后满 30 天。那天 flow_breakout 会自动跑 refit_chain，跑完后核 refit_status.json 的 at、accepted、reasons 和新旧 top10。",
+   "expected_effect": "确认该重训的那天真的重训了，并且验收结果有记录",
+   "risk": "无",
+   "how_to_verify": "refit_status.at 日期 >= 2026-12-08，model.json fit_date 有更新"
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-03-daily-3",
+ "date": "2026-12-03",
+ "status": "pending",
+ "created": "2026-12-03T16:56:03+08:00",
+ "type": "process",
+ "title": "核对 evening_check 这几天有没有发提醒",
+ "detail": "去 GitHub Actions 看 12-01、12-02 以及 11-25、11-26 这几天 evening_check 的运行结果，再到收件箱核对有没有收到提醒。如果那几天提醒都发了但没人处理，问题在处理流程；如果没发，就是第三层托底失效了。",
+ "expected_effect": "弄清楚漏发是因为提醒没到，还是提醒到了没人处理",
+ "risk": "无",
+ "how_to_verify": "gh run list --workflow evening_check.yml --limit 30"
+}

@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-03-daily-4",
+ "date": "2026-12-03",
+ "status": "pending",
+ "created": "2026-12-03T16:56:03+08:00",
+ "type": "process",
+ "title": "12-08 前后盯一下模型重训验收",
+ "detail": "模型 12-08 前后满 30 天。那天 flow_breakout 会自动跑 refit_chain，跑完后核 refit_status.json 的 at、accepted、reasons 和新旧 top10。",
+ "expected_effect": "确认该重训的那天真的重训了，并且验收结果有记录",
+ "risk": "无",
+ "how_to_verify": "refit_status.at 日期 >= 2026-12-08，model.json fit_date 有更新"
+}

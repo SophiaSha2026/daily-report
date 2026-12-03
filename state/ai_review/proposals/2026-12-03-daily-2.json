@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-03-daily-2",
+ "date": "2026-12-03",
+ "status": "pending",
+ "created": "2026-12-03T16:56:03+08:00",
+ "type": "code",
+ "title": "控制台显示近 20 个交易日的漏发天数",
+ "detail": "在 src/gui/status.py 加一项：按交易日历取近 20 个交易日，减去 local_run.START 之前的日子，逐日查 state/sent/<线>_<日>.json，首页卡片上每条线显示「近 20 天漏 N 天」和具体日期。evening_check.yml 只看当天目标日，看不出已经积累了 9 天漏发。",
+ "expected_effect": "像 11 月这样累计 9 个交易日没发的情况，能在首页上直接看到",
+ "risk": "交易日历取不到时要显示「不知道」，不能显示 0",
+ "how_to_verify": "selftest_gui 加一个用例：造一个缺 12-01 sent 的临时 state，断言 N=1"
+}
