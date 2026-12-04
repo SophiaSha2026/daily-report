@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-04-daily-1",
+ "date": "2026-12-04",
+ "status": "pending",
+ "created": "2026-12-04T17:57:23+08:00",
+ "type": "process",
+ "title": "长期调整突破 18:15 补查",
+ "detail": "今天 18:15 查 state/sent/pullback_2026-12-04.json。还没有就手动跑一次，再用 schtasks /Query /V 看 DailyReport-Local-Pullback 的上次运行时间、结果和下次运行时间，确认 17:40 那次触发为什么没在日志里留下记录。",
+ "expected_effect": "12-04 的长期调整突破邮件晚发不超过半小时。",
+ "risk": "如果计划任务这时正好起来了，进程锁会让手动那次直接退出，不会重复发信。",
+ "how_to_verify": "pullback 日志里出现目标日 2026-12-04 的一次运行，且退出码为 0"
+}
