@@ -95,6 +95,22 @@ ACTIONS: dict[str, dict] = {
         "what": "扫一遍看看今天有没有，不发邮件、不等 17:58",
         "desc": "和上面一样，但不发信、不上传，面板照样生成。",
     },
+    "model4": {
+        "no": "1-3", "name": "选股模型4", "group": "跑",
+        "cmd": ["src/model4_daily.py"],
+        "mail": True, "danger": True,
+        "what": "低位价值筹码突破：按模型4 筛全市场，清单发到你邮箱",
+        "desc": "日线补到最近一个收盘日才跑 -> 补筹码 / 指数 / 十大流通股东 / 财报 -> 全市场判一遍 -> "
+                "邮件（入选、新进移出、差一条、Excel 附件）。约 3 分钟，点了立即发，不等 18:30。"
+                "目标日已经发过信直接退出，不会重发。",
+    },
+    "model4_dry": {
+        "no": "1-3", "name": "选股模型4（试跑）", "group": "跑",
+        "cmd": ["src/model4_daily.py", "--dry"],
+        "mail": False, "danger": False,
+        "what": "筛一遍看看今天选出哪些，不发邮件",
+        "desc": "和上面一样，但不发信，预览在首页「选股模型4面板」。",
+    },
     "pullback_backtest": {
         "no": "1-8", "name": "长期调整突破·回看三年", "group": "跑",
         "cmd": ["src/pullback_backtest.py", "--grid"],

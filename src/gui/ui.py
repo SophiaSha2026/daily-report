@@ -112,6 +112,7 @@ summary{cursor:pointer;color:#8f9aa8;font-size:13px;margin-bottom:8px}
   <a href="/">首页</a>
   <a data-p="breakout" target="_blank">起涨预测面板</a>
   <a data-p="pullback" target="_blank">长期调整突破面板</a>
+  <a data-p="model4" target="_blank">选股模型4面板</a>
 </header>
 
 <main>

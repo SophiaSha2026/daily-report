@@ -52,6 +52,8 @@ ALLOWED_HOSTS = {"localhost", "127.0.0.1", "[::1]"}
 PANELS = {
     "breakout": ("out_breakout/panel.html", "起涨预测面板"),
     "pullback": ("out_pullback/panel.html", "长期调整突破面板"),
+    # 选股模型4 没有单独的面板，最近一次生成的邮件正文就是它（src/model4_daily.py 写）
+    "model4": ("state/model4/last_mail.html", "选股模型4面板"),
 }
 
 # 面板 iframe 里的自刷新脚本轮询的 stamp 文件名 -> 它在哪个目录

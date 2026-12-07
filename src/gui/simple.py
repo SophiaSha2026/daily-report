@@ -40,7 +40,7 @@ LINES = [
      "open": (17, 40), "close": (18, 5), "wait": "17:58 发信"},
 ]
 # 该开着电脑的时段（北京），页面顶上「下次要开机」的依据
-WINDOWS = [((16, 30), (18, 5))]
+WINDOWS = [((16, 30), (18, 35))]     # 18:35：选股模型4 18:30 发信（2026-12-07）
 
 # 各线每一步占多少进度。起涨预测第 2 步（补日线 + 重算特征）占了九成时间，
 # 平均分的话进度条会在 25% 停十几分钟，看着像卡死。长期调整突破大部分时间
@@ -203,7 +203,7 @@ def line(ln: dict, now: dt.datetime) -> dict:
         return out
     off = getattr(L, "STOPPED", {}).get(flow, "")
     if off:
-        out.update(state="wait", note=f"{off[5:]} 起已停用", can_run=False)
+        out.update(state="off", note=f"{off[5:]} 起已停用", can_run=False)
         return out
     since = getattr(L, "START", {}).get(flow, "")
     if since and target and target < since:
@@ -229,6 +229,44 @@ def line(ln: dict, now: dt.datetime) -> dict:
 # ---------------------------------------------------------------------
 #  顶上：电源 + 下次要开机
 # ---------------------------------------------------------------------
+def model4_card(now: dt.datetime) -> dict:
+    """选股模型4（2026-12-07）。不在 local_run.FLOWS 里，状态从它自己的标记读：
+    state/model4/sent_<目标日>.json（发过）、alert_<目标日>.json（出错）、state/lock/model4.json（在跑），
+    清单读 data/model4/YYYY-MM/model4_<日>.csv 最新一份。"""
+    now = _aware(now)
+    import local_run as L
+    st_dir = ROOT / "state" / "model4"
+    try:
+        target = L.target_date("model4")
+    except Exception:  # noqa: BLE001
+        target = ""
+    sent = sorted(st_dir.glob("sent_*.json"))
+    t_ok = _bj_of(sent[-1].stat().st_mtime) if sent else None
+    out = {"name": "选股模型4", "key": "model4", "ago": ago(t_ok, now),
+           "last_ok": t_ok.strftime("%m-%d %H:%M") if t_ok else "", "target": target,
+           "state": "wait", "note": "18:30 发信", "pct": None, "can_run": True, "picks": None}
+    lk = _json(ROOT / "state" / "lock" / "model4.json")
+    if lk.get("pid") and L._pid_alive(int(lk["pid"])):
+        out.update(state="running", note="在跑（约 3 分钟）", can_run=False)
+    elif target and (st_dir / f"sent_{target}.json").exists():
+        out.update(state="done", note=f"{target[5:]} 那份已发", can_run=False)
+    elif target and (st_dir / f"alert_{target}.json").exists():
+        out.update(state="failed", note="出错，看邮件里的告警或日志 tools/local_flow_model4.log")
+    fs = sorted((ROOT / "data" / "model4").glob("*/model4_*.csv"))
+    if fs:
+        try:
+            import pandas as pd
+            x = pd.read_csv(fs[-1], dtype={"代码": str})
+            m = x[x["✓S"] & x["✓B2"] & (x["其余9条满足数"] >= 7)]
+            d = fs[-1].stem[7:]
+            out["picks"] = {"date": f"{d[4:6]}-{d[6:]}", "n": len(m),
+                            "rows": [{"code": r["代码"], "name": r["名称"], "miss": r["差哪条"]}
+                                     for _, r in m.iterrows()]}
+        except Exception:  # noqa: BLE001
+            pass
+    return out
+
+
 def power() -> dict:
     """插没插电、电量。Windows 的 GetSystemPowerStatus，别的系统返回空。
 
@@ -324,7 +362,7 @@ def snapshot() -> dict:
     return {"now": now.strftime("%H:%M"), "date": now.strftime("%m-%d"),
             "wd": "一二三四五六日"[now.weekday()],
             "power": power(), "window": next_window(now),
-            "lines": [line(ln, now) for ln in LINES],
+            "lines": [line(ln, now) for ln in LINES] + [model4_card(now)],
             "charts": charts(), "ai": _ai_usage()}
 
 
@@ -404,6 +442,7 @@ h2{font-size:13px;color:var(--dim);font-weight:500;margin:0 0 8px}
 .dec button{padding:5px 12px;font-size:13px;margin-right:6px}
 .hd a.ai{margin-left:6px;font-size:13px;color:var(--dim);text-decoration:none;border:1px solid var(--line);
 border-radius:8px;padding:5px 10px}
+.pk{font-size:13px;margin-top:6px}.pk div{margin:3px 0}.pk .dim{font-size:12px}
 .links{display:flex;gap:16px;margin-top:16px;flex-wrap:wrap}
 .links a{color:var(--dim);font-size:13px}
 </style></head><body><div class="wrap">
@@ -426,7 +465,7 @@ border-radius:8px;padding:5px 10px}
 const TOKEN="__TOKEN__";
 const $=s=>document.querySelector(s);
 function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-const WORD={done:"已完成",running:"在跑",failed:"出错",wait:"还没跑"};WORD.stalled=WORD.running;
+const WORD={done:"已完成",running:"在跑",failed:"出错",wait:"还没跑",off:"已停用"};WORD.stalled=WORD.running;
 let snap=null,push=null;
 async function run(key,btn){
   btn.disabled=true;btn.textContent="…";
@@ -441,6 +480,7 @@ async function run(key,btn){
 function count(l,c){
   const md=(l.target||"").slice(5);
   if(l.key==="pullback") return (c.pattern.date||"").slice(5)===md?c.pattern.n_today:null;
+  if(l.key==="model4") return null;
   const x=(c.lists||[]).find(r=>r.d===md);
   return x?x.n:null;
 }
@@ -455,6 +495,11 @@ function say(l,c){
   if(l.key==="pullback"&&c.pattern.n!=null) b.push(`以前成立过 ${c.pattern.n} 次`);
   return b.join(" · ");
 }
+function picks(l){
+  const p=l.picks;if(!p) return "";
+  const rows=p.rows.map(r=>`<div><b>${esc(r.code)} ${esc(r.name)}</b> <span class="dim">差：${esc(r.miss)}</span></div>`).join("");
+  return `<div class="say">${esc(p.date)} 清单 ${p.n} 只${p.n?"：":""}</div><div class="pk">${rows}</div>`;
+}
 function lines(s){
   $("#lines").innerHTML=s.lines.map(l=>{
     const on=l.state==="running"||l.state==="stalled";
@@ -463,8 +508,8 @@ function lines(s){
     return `<div class="card"><div class="hd"><span class="name">${esc(l.name)}</span>
       <span class="st ${l.state}">${WORD[l.state]||esc(l.state)}</span>
       <button ${l.can_run?"":"disabled"} onclick="run('${l.key}',this)">跑</button>
-      <a class="ai" href="/chat?kind=${esc(l.key)}&token=${TOKEN}" target="_blank">AI</a></div>
-      <div class="say">${say(l,s.charts)}</div>${bar}</div>`;
+      ${l.key==="model4"?"":`<a class="ai" href="/chat?kind=${esc(l.key)}&token=${TOKEN}" target="_blank">AI</a>`}</div>
+      <div class="say">${say(l,s.charts)}</div>${bar}${l.key==="model4"?picks(l):""}</div>`;
   }).join("");
   const lk=$("#links");
   if(!lk.dataset.done){lk.dataset.done=1;lk.insertAdjacentHTML("beforeend",s.lines.map(l=>

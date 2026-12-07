@@ -120,8 +120,11 @@ def check_actions() -> None:
     # 会发信的动作清单。加新的必须同时改这里 —— 这条断言的意义就是
     # 强迫「又多了一个会往外发邮件的按钮」这件事被人看见一次。
     mail_keys = {k for k, a in ACTIONS.items() if a.get("mail")}
-    ck(mail_keys == {"breakout", "pullback"},
-       f"会发信的正好是起涨预测 / 长期调整突破（实际 {sorted(mail_keys)}）")
+    ck(mail_keys == {"breakout", "pullback", "model4"},
+       f"会发信的正好是起涨预测 / 长期调整突破 / 选股模型4（实际 {sorted(mail_keys)}）")
+    m4 = (ROOT / "src" / "model4_daily.py").read_text(encoding="utf-8")
+    ck("sent_path(target).exists() and not a.dry and not a.force" in m4,
+       "选股模型4 按钮说明承诺「发过直接退出」，model4_daily 里真有那道门（手动也挡）")
     ck(all(ACTIONS[k]["danger"] for k in mail_keys),
        "会发信的动作都标了 danger（按钮是红边的）")
     # 早盘系统 2026-09-27 归档：它的按钮不许留下（点了就是死路径或者复活一条已停的线）
@@ -1214,7 +1217,7 @@ def check_panels() -> None:
     import re
     from gui.server import PANELS
     from gui.ui import PAGE
-    tabs = set(re.findall(r'data-p="([a-z]+)"', PAGE))
+    tabs = set(re.findall(r'data-p="([a-z0-9]+)"', PAGE))
     ck(tabs == set(PANELS),
        f"前端 tab 和后端 PANELS 一致（前端 {sorted(tabs)}，后端 {sorted(PANELS)}）")
     ck("__TOKEN__" in PAGE, "页面里有 token 占位符（服务端要替换它）")
@@ -1271,8 +1274,8 @@ def check_http() -> None:
             so = json.loads(body)
         except Exception:  # noqa: BLE001
             so = {}
-        ck(code == 200 and len(so.get("lines", [])) == 2,
-           "GET /api/simple 返回两条线（git 是死的也出得来）")
+        ck(code == 200 and len(so.get("lines", [])) == 3,
+           "GET /api/simple 返回两条线 + 选股模型4（git 是死的也出得来）")
 
         code, body = call("/api/status")
         ck(code == 200, "GET /api/status 返回 200")
@@ -2213,11 +2216,11 @@ def check_simple_page() -> None:
         ck(not w["now"] and w["start"] == "今天 16:30" and w["in"] == "8 小时 13 分",
            f"08:17 -> 今天 16:30、还有 8 小时 13 分（{w}）")
         w = S.next_window(dt.datetime(2026, 9, 29, 17, 50))
-        ck(w["now"] and w["end"] == "18:05",
-           f"17:50 在晚间窗口里，要开到 18:05（17:58 发完信）（{w}）")
-        w = S.next_window(dt.datetime(2026, 9, 30, 18, 10))
+        ck(w["now"] and w["end"] == "18:35",
+           f"17:50 在晚间窗口里，要开到 18:35（选股模型4 18:30 发完信）（{w}）")
+        w = S.next_window(dt.datetime(2026, 9, 30, 18, 40))
         ck(w["start"].startswith("10-8") and "周四" in w["start"],
-           f"09-30 18:10 -> 跳过国庆到 10-08（{w}）")
+           f"09-30 18:40 -> 跳过国庆到 10-08（{w}）")
     finally:
         L.trade_dates = real
 
@@ -2274,8 +2277,8 @@ def check_simple_page() -> None:
     snap = S.snapshot()
     ck({"now", "date", "wd", "power", "window", "lines", "charts"} <= set(snap),
        "snapshot 字段齐")
-    ck([x["name"] for x in snap["lines"]] == ["起涨预测", "长期调整突破"],
-       "两条线，顺序固定（早盘选股 / 参数自学 2026-09-27 归档）")
+    ck([x["name"] for x in snap["lines"]] == ["起涨预测", "长期调整突破", "选股模型4"],
+       "两条线 + 选股模型4，顺序固定（早盘选股 / 参数自学 2026-09-27 归档）")
     ck(all({"state", "ago", "can_run", "key"} <= set(x) for x in snap["lines"]),
        "每条线都有 状态 / 多久没跑 / 能不能点 / 按钮键")
     ck({"lists", "pattern"} <= set(snap["charts"]), "两块小图的数据都在")

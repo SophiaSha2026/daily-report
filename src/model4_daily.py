@@ -8,8 +8,8 @@
     python src/model4_daily.py --if-needed      计划任务 DailyReport-Local-Model4 用：发过 / 没到 18:00 / 日线没到 就退出 0
     python src/model4_daily.py --dry            试跑：全做，不发信、不记发过（SKIP_MAIL=1 同效）
 
-目标日 = 最近一个已收盘交易日（local_run.target_date，和两条线同一份）。发过的标记 state/model4/sent_<日>.json，
-真要重发删掉它。不推送（仓库是公开的，清单只留本机）。规则和回测结论见 research/models/选股模型4_低位价值筹码突破.md。
+目标日 = 最近一个已收盘交易日（local_run.target_date，和两条线同一份）。发过的标记 state/model4/sent_<日>.json，发过就不再发（手动也是），
+真要重发加 --force 或删掉它。不推送（仓库是公开的，清单只留本机）。规则和回测结论见 research/models/选股模型4_低位价值筹码突破.md。
 """
 from __future__ import annotations
 
@@ -193,10 +193,10 @@ def run(a) -> int:
     from mailer import skip_mail
     target = a.target or L.target_date("breakout")
     now = L.now_bj()
+    if sent_path(target).exists() and not a.dry and not a.force:
+        log.info("目标日 %s 已经发过（%s），跳过；真要重发加 --force", target, sent_path(target).name)
+        return 0
     if a.if_needed:
-        if sent_path(target).exists():
-            log.info("目标日 %s 已经发过（%s），跳过", target, sent_path(target).name)
-            return 0
         if now < bj(target, START_AT):
             log.info("还没到 %s 的 %02d:%02d（北京），跳过", target, *START_AT)
             return 0
@@ -237,6 +237,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--if-needed", action="store_true")
     ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--force", action="store_true", help="目标日发过也再发一封")
     ap.add_argument("--skip-refresh", action="store_true", help="不补数据，直接用现有的判（调试用）")
     ap.add_argument("--target", default="")
     a = ap.parse_args()
