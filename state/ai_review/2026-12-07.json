@@ -1,0 +1,111 @@
+{
+ "kind": "daily",
+ "date": "2026-12-07",
+ "at": "2026-12-08T06:29:16+08:00",
+ "usd": 0.973,
+ "severity": "严重",
+ "summary": "12-07 两条线都发出去了，日期、dry、发信记录和 sent 标记全部对得上。但本机 12-08 05:45（北京）才开跑，起涨预测 06:27 才发信，比平常晚约 13 小时，云端提醒已经发过（dd7b8ac alert: evening 2026-12-07）。判「严重」的原因是重训判据差一天：模型已经 30 天，local_run.model_due 判定到期，跑了 17 分钟的月度重估链，可 daily.load_or_fit 要超过 30 天才重训，结果打分还用 11-08 的旧模型。重估链刷新的成绩常量和板块系数跟着「重训日」走，模型却没换；明天第 31 天，重估链还会再跑一遍，模型也会重训。清单 A 按 20 日涨幅排，模型只出影子清单，所以今天这份名单本身没错。其余几项：update_status 短缺 21 只（19 只是新股），merge_check 丢失 0；剔除 339 只，和 5376-5037 对得上；没有 WARNING/ERROR，推送成功；AI 用量当月 $2.97，没到警戒线。我核对时流程还没退出（breakout 锁 pid 484 还在，AI 复盘正在跑），产物提交 push_all 还没执行，所以 out_breakout、export.py、board_adj.json 暂时没提交是正常的。",
+ "checked": [
+  "1 run_meta.date / dry / mail_sent / sent_marker（两条线）",
+  "2 n_qualified / n_ok / rejected / short_excluded 对照 score_stats_60d",
+  "2 refit_rejected / drift_note / model.fit_date 年龄 / update_status.short",
+  "2 重训判据：daily.py:421 与 local_run.py:1608 model_due 对照",
+  "3 两条线日志尾：WARNING/ERROR/超时/接手/推送",
+  "3 进程锁 state/lock/breakout.json 与 git 未提交产物",
+  "4 清单 A 板块构成与连续天数分布",
+  "5 truth_recent_lists 与 truth_by（买得到口径）",
+  "6 push_status 与 regime_10d",
+  "7 ai_usage"
+ ],
+ "findings": [
+  {
+   "severity": "严重",
+   "where": "src/local_run.py:1618 model_due 和 src/breakout/daily.py:421 load_or_fit",
+   "evidence": "日志「06:22:51 重估链全部完成，17 分钟」，紧接着「06:23:00 用已有模型（2026-11-08 训练，30 天前，49 个特征）」。model_due 的到期条件是 days_to_refit=max(30-age,0)<=0，age=30 就算到期；load_or_fit 的不重训条件是 age<=MODEL_MAX_AGE(30)，要 31 天才重训。",
+   "why": "同一个「到期」两处各写一份，差一天（教训 34 那一类）。今天重估链按「模型到期」跑完了，改写了 export.py 的成绩常量和 board_adj.json（made_at 17:14:52），模型却没换，属于「该重训没重训」。明天 age=31，重估链会再跑一次（又是约 17 分钟），这时才真重训。清单 A 按 ret20 排序，今天的名单不受影响；受影响的是影子清单和学习卡上显示的到期状态。",
+   "suggestion": "把判据收成一份，model_due 直接调 daily 里同一个函数，边界定成同一侧（>= 或 > 二选一）。selftest_breakout 加一个 age==MODEL_MAX_AGE 的用例，钉住两边结论一致。"
+  },
+  {
+   "severity": "注意",
+   "where": "local_run 整体排期 / tools/local_flow_breakout.log",
+   "evidence": "state/lock/breakout.json at=2026-12-08T05:45:02+08:00；mail_sent.at=2026-12-08T06:27:40+08:00；git log 有 dd7b8ac alert: evening 2026-12-07",
+   "why": "本机到次日 05:45 才开跑，比 16:30 晚 13 小时，还在 08:30 窗口以内，补发机制起作用了。云端 20:30 已经为两条线发过提醒，用户先收到提醒、后收到清单。",
+   "suggestion": ""
+  },
+  {
+   "severity": "注意",
+   "where": "长期调整突破 12-07 发信，和提交 37ee58a 停用的先后",
+   "evidence": "a75a632 sent: pullback 2026-12-07 → 796c97b 产物 → 37ee58a 停用；pullback mail_sent.at=05:49:51，清单 A 0 只、B 3 只",
+   "why": "停用提交排在这封信之后，所以 12-07 还发了一封长期调整突破邮件。按当时的代码，这次运行是对的。如果用户 05:49 之前已经要求停用，这封就属于多发；从材料里看不出用户什么时候提的要求。",
+   "suggestion": "向用户确认这封信是否属于多发，不用补救。"
+  },
+  {
+   "severity": "注意",
+   "where": "state/breakout/board_adj.json made_at；日志「板块系数用收缩估计（shrink，2026-12-07T17:14:52）」",
+   "evidence": "made_at 2026-12-07T17:14:52，实际生成时间是北京 12-08 06:14 左右",
+   "why": "这里写的是本机美东时间，不是北京时间，违反「日志和界面一律北京时间」的约定。日志里看上去像是 12-07 傍晚生成的，排障时容易误判它属于哪一天。",
+   "suggestion": "made_at 改用 bjtime.now_bj()。"
+  },
+  {
+   "severity": "注意",
+   "where": "out_breakout/run_meta.json",
+   "evidence": "run_meta.n_qualified=null；score_stats.jsonl 当天 n_qualified=24，日志「模型影子清单 10 只（>=97 分 24 只）」",
+   "why": "切到规则排序以后，run_meta 不再写模型够格数，只能去 score_stats 查。两份产物对同一个量一处有值、一处为空。",
+   "suggestion": ""
+  },
+  {
+   "severity": "注意",
+   "where": "state/regime_daily.jsonl（regime_10d）",
+   "evidence": "11-27 中位数 +6.89%、涨停 491 只、上涨占比 96.5%；12-04 中位数 -4.33%、上涨占比 8.3%、跌停 81 只；11-25 中位数 -3.76%",
+   "why": "十天里有三天大幅单边波动，score_stats 的 n_qualified 跟着在 11-27 涨到 925、11-30 涨到 1791，12-03 又降到 1。今天 24，在常见范围里，drift_note 没触发。清单 A 的 ret20 在 0.83~1.31 之间，正好落在 11-27 那轮暴涨之后，后面算真值时会受这段行情影响。",
+   "suggestion": ""
+  },
+  {
+   "severity": "正常",
+   "where": "update_status / merge_check",
+   "evidence": "requested 5576、appended 5540、missing 0、merge_check lost 0；short 21 只，其中 19 只是新股，另两只是 002731、301139；short_excluded 0",
+   "why": "非新股短缺只有 2 只，远低于 50 只的上限，日线覆盖 99.8%。",
+   "suggestion": ""
+  },
+  {
+   "severity": "正常",
+   "where": "清单 A 构成",
+   "evidence": "主板 5 / 创业板 2 / 科创 2 / 北交所 1；连续天数 4 天 6 只、3 天 1 只、2 天 2 只、1 天 1 只，n_streak3=7 对得上",
+   "why": "没有一个板块超过一半。北交所历史 0/22，今天有 1 只（920092），只做记录。",
+   "suggestion": ""
+  },
+  {
+   "severity": "正常",
+   "where": "truth_recent_lists",
+   "evidence": "已定的只有 11-09 这一份：hit_rate_open 0.10（1/10），同期 base_open_final 0.0096；累计 n=379，命中率 11.9%（CI 9.0~15.5%）",
+   "why": "可比的已定清单只有一份，判断不了近期好坏。",
+   "suggestion": ""
+  }
+ ],
+ "proposals": [
+  {
+   "type": "code",
+   "title": "重训到期判据收成一份",
+   "detail": "src/breakout/daily.py 新增 model_refit_reason(meta, fp)，返回 None 或原因（指纹变、权重变、超龄），load_or_fit 和 local_run.model_due 都调它，边界只在这一处写。selftest_breakout 加用例：age = MODEL_MAX_AGE-1、MODEL_MAX_AGE、MODEL_MAX_AGE+1 三个值上，model_due 和 load_or_fit 的结论必须一致。",
+   "expected_effect": "重估链只在真重训那天跑，不再出现「链跑了、模型没换」再隔天重跑一遍的情况。",
+   "risk": "改的是 daily.py，不碰 features/chips/label/build 四个文件，不影响模型指纹。",
+   "how_to_verify": "跑 selftest_breakout 和 selftest_gui；下一个到期日的日志里，「先跑月度重估链」和「重训模型」应当同一天出现。"
+  },
+  {
+   "type": "code",
+   "title": "board_adj.made_at 改北京时间",
+   "detail": "板块系数的生成时间戳（refit_chain / exp_window 写 board_adj.json 的地方）改用 bjtime.now_bj().isoformat()，带 +08:00。",
+   "expected_effect": "日志「板块系数用收缩估计（…）」里的时间和其余日志用同一个时区。",
+   "risk": "如果有代码拿 made_at 去比文件时间，要一起检查。",
+   "how_to_verify": "重估链跑完后看 board_adj.json 的 made_at 是否带 +08:00。"
+  },
+  {
+   "type": "process",
+   "title": "开机晚于自动开跑时刻时给一行提示",
+   "detail": "控制台首页卡片上，当天实际开跑时间比自动开跑时刻（16:30）晚 6 小时以上的，显示「补跑于 HH:MM」，邮件抬头也印同一句。只做显示，不改流程。",
+   "expected_effect": "用户先收到云端提醒、早上又收到清单时，能看出这封清单是补发的，不会以为发重了。",
+   "risk": "无。",
+   "how_to_verify": "今天这种 05:45 开跑的情况，卡片上应显示补跑时刻。"
+  }
+ ]
+}
