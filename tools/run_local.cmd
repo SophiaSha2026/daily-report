@@ -65,6 +65,8 @@ if /i "%FLOW%"=="sync" (
   "%PY%" src\local_run.py --sync >> "%LOG%" 2>&1
 ) else if /i "%FLOW%"=="events" (
   "%PY%" tools\archive_events.py --if-needed >> "%LOG%" 2>&1
+) else if /i "%FLOW%"=="model4" (
+  "%PY%" src\model4_daily.py --if-needed >> "%LOG%" 2>&1
 ) else (
   "%PY%" src\local_run.py --flow %FLOW% --if-needed >> "%LOG%" 2>&1
 )

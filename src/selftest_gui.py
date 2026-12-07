@@ -291,11 +291,15 @@ def check_task_schedule() -> None:
 
     src = (ROOT / "tools" / "setup_tasks.ps1").read_text(encoding="utf-8-sig")
     blocks = list(re.finditer(
-        r"(?P<name>Evening|Pullback|Sync|Events)\s*=\s*@\{.*?Trigger\s*=\s*"
+        r"(?P<name>Evening|Pullback|Sync|Events|Model4)\s*=\s*@\{.*?Trigger\s*=\s*"
         r"(?:Weekly\s*@\((?P<days>[^)]*)\)|Daily)\s*"
         r'"(?P<at>\d{2}:\d{2})"\s*"(?P<every>[^"]+)"\s*"(?P<dur>[^"]+)"', src, re.S))
     got = {m.group("name"): m for m in blocks}
-    ck(len(got) == 4, f"setup_tasks.ps1 里解析到四个任务（实际 {sorted(got)}）")
+    ck(len(got) == 5, f"setup_tasks.ps1 里解析到五个任务（实际 {sorted(got)}）")
+    m4 = got.get("Model4")
+    if m4:
+        h, m = map(int, m4.group("at").split(":"))
+        ck((h + 8) % 24 * 60 + m >= 18 * 60, "选股模型4 北京 18:00 后才敲门（和起涨预测取数错开）")
     ev = got.get("Events")
     if ev:
         h, m = map(int, ev.group("at").split(":"))
@@ -2804,7 +2808,8 @@ def check_tasks_panel() -> None:
     ck({e["name"]: e["flow"] for e in exp} == {"DailyReport-Local-Evening": "breakout",
                                                 "DailyReport-Local-Pullback": "pullback",
                                                 "DailyReport-Local-Sync": "sync",
-                                                "DailyReport-Local-Events": "events"},
+                                                "DailyReport-Local-Events": "events",
+                                                "DailyReport-Local-Model4": "model4"},
        f"应有的任务从 tools/setup_tasks.ps1 的 $defs 读出来（实得 {[e['name'] for e in exp]}）")
     tmp = Path(tempfile.mkdtemp(prefix="tasks_"))
     (tmp / "tools").mkdir()

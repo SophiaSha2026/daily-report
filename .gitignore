@@ -80,3 +80,7 @@ state/ai_models.json
 # 每日存档器（tools/archive_events.py）：一年约 1 GB，本机留着不入库；状态文件是运行态
 data/events/
 state/events_status.json
+
+# 选股模型4 每日清单和发信标记（2026-12-07）：只留本机，仓库是公开的
+data/model4/
+state/model4/

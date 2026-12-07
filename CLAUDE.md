@@ -21,6 +21,18 @@ A股晚间选股流水线。**本地为主，云端托底**（2026-09-15 起）�
 `setup_tasks.ps1` 默认不再注册它。**恢复**：删掉 `STOPPED` 里那一项，再
 `tools/setup_tasks.ps1 -Only Pullback`。下面关于长期调整突破的排期、17:58 发信等描述是停用前的状态。
 
+**2026-12-07 加「选股模型4」每日清单邮件**（用户：根据选股模型4 做个工具，每天定点发邮件汇报）。
+- `src/model4_daily.py`：等日线补到目标日（起涨预测 16:30 那次补）-> `src/model4_data.py` 四步补数据（筹码 / 指数 /
+  十大流通股东 / 财报季的业绩报表，各一个子进程带时限，失败照出清单、邮件里写明）-> `research/value_chip_break/screen_now.compute`
+  （判定唯一实现 `m4core.py`，回测和清单同一份，别另写）-> 存 `data/model4/YYYY-MM/model4_<日>.csv` -> 北京 **18:30** 发信
+  （HTML 表 + Excel 附件；入选 / 新进移出 / 差一条 / 各数据截止日）。
+- 计划任务 `DailyReport-Local-Model4`：周一~周五 10:00Z（北京 18:00）起每 30 分钟，14h；`run_local.cmd model4` ->
+  `--if-needed`（发过 / 没到 18:00 / 日线没到 就退出 0）。发过标记 `state/model4/sent_<日>.json`，重发删它。出错发一封告警
+  （`state/model4/alert_<日>.json` 防重复）。
+- **只留本机、不推送**：`data/model4/`、`state/model4/` 在 .gitignore（仓库公开）。云端不托底，没进 evening_check。
+- m4core 读的数据在 research 目录（month_low_turn/raw、deepdata/raw、value_chip_break/index_daily.csv），月K 文件没覆盖到的走完月
+  用日线合成（m4core.load_ctx），不用每月拉 baostock。规则、回测结论：`research/models/选股模型4_低位价值筹码突破.md`。
+
 ## 一个系统（仓库里就这一个，别再分出第二个）
 
 | 系统 | 包含 | 发信时间 | 计划任务 |

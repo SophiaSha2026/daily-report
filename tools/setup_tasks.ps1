@@ -46,7 +46,7 @@ src/selftest_gui.py::check_task_schedule 会按上表复算北京敲击序列，
 #>
 param(
     # Pullback 2026-12-07 停用（local_run.STOPPED），不在默认列表；定义留着，恢复时 -Only Pullback
-    [string[]]$Only = @("Evening", "Sync", "Events")
+    [string[]]$Only = @("Evening", "Sync", "Events", "Model4")
 )
 $ErrorActionPreference = "Stop"
 # powershell -File 传数组参数时整个当一个字符串给进来，自己按逗号拆
@@ -96,6 +96,11 @@ $defs = @{
         Flow = "pullback"; Limit = "PT4H"
         Trigger = Weekly @("Monday","Tuesday","Wednesday","Thursday","Friday") "09:40" "PT15M" "PT15H"
         Desc = "长期调整突破（晚间系统）。北京 17:40 起跑、17:58 发信；目标日是最近一个已收盘交易日，到次日 08:30 都能补。"
+    }
+    Model4 = @{
+        Flow = "model4"; Limit = "PT2H"
+        Trigger = Weekly @("Monday","Tuesday","Wednesday","Thursday","Friday") "10:00" "PT30M" "PT14H"
+        Desc = "选股模型4 每日清单邮件（2026-12-07）。北京 18:00 起补数据、18:30 发信；没开机就开机后补发，到次日 08:00。"
     }
     Sync = @{
         Flow = "sync"; Limit = "PT10M"
