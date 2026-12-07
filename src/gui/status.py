@@ -265,6 +265,7 @@ def tasks_panel() -> dict:
     reg = scheduled_tasks()
     exp = expected_tasks()
     names = [e["name"] for e in exp]
+    L = _local_run()
     rows = []
     for e in exp + [{"name": k, "flow": "", "desc": "不在 tools/setup_tasks.ps1 里"}
                     for k in sorted(reg) if k not in names]:
@@ -274,7 +275,10 @@ def tasks_panel() -> dict:
              "rc": (t or {}).get("rc"), "never": bool((t or {}).get("never")),
              "history": task_history(e["flow"])}
         done = [h for h in r["history"] if h["kind"] != "running"]
-        if not t:
+        off = (getattr(L, "STOPPED", {}) or {}).get(e["flow"], "") if L else ""
+        if off and not t:
+            r["health"], r["why"] = "ok", f"{off} 起停用，已注销"
+        elif not t:
             r["health"], r["why"] = "bad", "没注册（跑 tools/setup_tasks.ps1）"
         elif r["state"] == "Disabled":
             r["health"], r["why"] = "warn", "已停用，不会自动跑"
@@ -598,6 +602,9 @@ def trigger_verdict(key: str, done: bool, target: str,
                         + (f"，{since} 起" if since else "") + "），再触发直接退出")
         except Exception:  # noqa: BLE001
             pass
+    off = (getattr(L, "STOPPED", {}) or {}).get(key, "") if L else ""
+    if off:
+        return f"{off} 起已停用，触发了也跳过（local_run.STOPPED）"
     since = (getattr(L, "START", {}) or {}).get(key, "") if L else ""
     if since and target and target < since:
         return f"{since} 起才发清单，目标日 {target} 不补，触发了也跳过"

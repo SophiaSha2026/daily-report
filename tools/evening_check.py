@@ -82,6 +82,15 @@ def start_dates() -> dict:
         return {}
 
 
+def stopped_lines() -> dict:
+    """停用的线（local_run.STOPPED，唯一的一份）：不再为它发「本机没跑」的提醒。"""
+    try:
+        import local_run
+        return dict(getattr(local_run, "STOPPED", {}) or {})
+    except Exception:  # noqa: BLE001
+        return {}
+
+
 SENT_FAILED = "sent_failed"     # 清单算出来了、邮件没发出去
 NOT_RUN = "not_run"             # 本机根本没跑
 
@@ -170,7 +179,11 @@ def main() -> int:
 
     items = []
     start = start_dates()
+    stopped = stopped_lines()
     for key, ln in LINES.items():
+        if key in stopped:
+            print(f"{ln['name']}：{stopped[key]} 起已停用，不查")
+            continue
         if start.get(key) and date < start[key]:
             print(f"{ln['name']}：{start[key]} 起才发清单，{date} 不查")
             continue

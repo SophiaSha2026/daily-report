@@ -201,6 +201,10 @@ def line(ln: dict, now: dt.datetime) -> dict:
             out["note"] = f"{int(idle)} 分钟没动静"
             out["state"] = "stalled"
         return out
+    off = getattr(L, "STOPPED", {}).get(flow, "")
+    if off:
+        out.update(state="wait", note=f"{off[5:]} 起已停用", can_run=False)
+        return out
     since = getattr(L, "START", {}).get(flow, "")
     if since and target and target < since:
         out.update(state="wait", note=f"{since[5:]} 起每天 {ln['wait'][:5]}")

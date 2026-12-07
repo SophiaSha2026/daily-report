@@ -1174,6 +1174,12 @@ FLOWS = {
 # 09-24 当成漏发补一封。计划任务（--if-needed）不补这之前的日子；手动照跑。
 START = {"pullback": "2026-09-28"}
 
+# 停用的线：线 -> 停用日。计划任务（--if-needed）和手动真跑都直接退出 0、不发信；
+# 试跑（--dry）照常，留给自测 / e2e。云端 evening_check 不再为它提醒，控制台显示「已停用」。
+# 2026-12-07 用户：停止「长期调整突破」这个模型和日报告。恢复：删掉这一项，
+# 再 tools/setup_tasks.ps1 -Only Pullback 重新注册计划任务。
+STOPPED = {"pullback": "2026-12-07"}
+
 # 一次最多跑多久（小时）。三处用它：
 #   · main 的总看门狗：自己跑到 MAX_RUN 前 5 分钟还没结束，就结束自己的整棵进程树
 #   · 锁比这个老就当死锁（防 PID 重用误判）
@@ -1293,6 +1299,8 @@ def if_needed_skip(flow: str) -> str:
     节假日不用单独挡：目标日是最近一个已收盘交易日，节假日那天的目标日
     就是节前最后一个交易日，早就跑完了，走「已经跑完」那一道。
     """
+    if flow in STOPPED:
+        return f"{FLOWS[flow][1]} {STOPPED[flow]} 起已停用"
     if weekend_skip(flow):
         return "北京时间周末"
     since = START.get(flow, "")
@@ -1407,6 +1415,9 @@ def flow_pullback(dry: bool) -> int:
     目标日是最近一个已收盘的交易日。日线表和起涨预测共用（它 16:30 那次
     通常已经补好），扫描本身几秒钟。17:58 之前跑完就等，之后跑完立即发。
     """
+    if not dry and "pullback" in STOPPED:
+        log.info("长期调整突破 %s 起已停用（local_run.STOPPED），不跑不发信", STOPPED["pullback"])
+        return 0
     n = 4
     d = target_date("pullback")
     # 跑完并发过信就不再跑。手动入口不带 --if-needed（手动优先），点一下

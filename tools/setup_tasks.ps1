@@ -45,7 +45,8 @@ src/selftest_gui.py::check_task_schedule 会按上表复算北京敲击序列，
 断言每条线都至少敲中一次「自动开跑时刻」。
 #>
 param(
-    [string[]]$Only = @("Evening", "Pullback", "Sync", "Events")
+    # Pullback 2026-12-07 停用（local_run.STOPPED），不在默认列表；定义留着，恢复时 -Only Pullback
+    [string[]]$Only = @("Evening", "Sync", "Events")
 )
 $ErrorActionPreference = "Stop"
 # powershell -File 传数组参数时整个当一个字符串给进来，自己按逗号拆

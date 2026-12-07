@@ -1830,7 +1830,15 @@ def check_pullback_flow() -> None:
     def calls(prefix):
         return [a for a in ran if a[:len(prefix)] == prefix]
 
+    keep_stop = local_run.STOPPED
     try:
+        # 0. 停用的线（local_run.STOPPED）：真跑直接退出 0，一步都不跑、不发信
+        local_run.STOPPED = {"pullback": "2026-12-07"}
+        local_run.py = mk_py(d, d)
+        rc = local_run.flow_pullback(False)
+        ck(rc == 0 and not ran, "停用的线真跑直接退出 0，不扫描不发信不推标记")
+        local_run.STOPPED = {}      # 下面钉的是没停用时的接线
+        ran.clear()
         # 1. 日线已经到目标日（起涨预测 16:30 补过）：不再补，直接扫、发
         write_daily(True)
         local_run.py = mk_py(d, d)
@@ -1920,9 +1928,16 @@ def check_pullback_flow() -> None:
             else:
                 _os.environ["SKIP_MAIL"] = keep
     finally:
+        local_run.STOPPED = keep_stop
         (local_run.ROOT, local_run.now_bj, local_run.target_date, local_run.py,
          local_run.sync_repo, local_run.push_marker, local_run.push_all,
          local_run.running_instance, local_run.time) = o
+
+    # 停用的线：计划任务的闸门第一道就挡（2026-12-07 长期调整突破停用）
+    ck("已停用" in local_run.if_needed_skip("pullback") if "pullback" in local_run.STOPPED else True,
+       "STOPPED 里的线 --if-needed 直接跳过")
+    keep_stop = local_run.STOPPED
+    local_run.STOPPED = {}
 
     # 上线日：09-28 之前的目标日计划任务不补（2026-09-27 注册任务时目标日还是 09-24）
     o2 = (local_run.target_date, local_run.weekend_skip, local_run.running_instance)
@@ -1934,6 +1949,7 @@ def check_pullback_flow() -> None:
         ck("起才发清单" in why, f"目标日早于上线日 -> 计划任务不补（{why}）")
     finally:
         local_run.target_date, local_run.weekend_skip, local_run.running_instance = o2
+        local_run.STOPPED = keep_stop
 
 
 def check_line_error() -> None:
@@ -2937,9 +2953,45 @@ def check_refit_chain_wiring() -> None:
     ck((ROOT / "tools" / "refit_chain.py").exists(), "tools/refit_chain.py 在")
 
 
+def check_stopped(local_run, stopped: dict) -> None:
+    """停用的线：计划任务闸门、控制台排期页、首页卡片、计划任务区块、云端提醒都认 local_run.STOPPED。"""
+    print("\n[停用的线]")
+    if not stopped:
+        ck(True, "当前没有停用的线")
+        return
+    from gui import simple, status as st
+    sys.path.insert(0, str(ROOT / "tools"))
+    import evening_check as ec
+    keep = local_run.STOPPED
+    local_run.STOPPED = dict(stopped)
+    try:
+        for flow, since in stopped.items():
+            ck("已停用" in local_run.if_needed_skip(flow), f"{flow}：--if-needed 第一道就跳过")
+            ck(ec.stopped_lines().get(flow) == since, f"{flow}：云端 evening_check 不为它提醒")
+            ln = next((x for x in simple.LINES if x["flow"] == flow), None)
+            if ln is not None:
+                import datetime as _dt
+                c = simple.line(ln, _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=8))))
+                ck(c["state"] == "running" or (c["note"].endswith("已停用") and not c["can_run"]),
+                   f"{flow}：首页卡片写已停用、按钮灰掉（{c['note']}）")
+        rows = {r["flow"]: r for r in st.tasks_panel()["rows"]}
+        for flow in stopped:
+            r = rows.get(flow)
+            ck(r is None or r["registered"] or r["health"] == "ok",
+               f"{flow}：计划任务注销了不算故障")
+    finally:
+        local_run.STOPPED = keep
+
+
 def main() -> int:
     import time
     t0 = time.time()
+    # 停用的线（local_run.STOPPED）的接线照样钉住，恢复时不会是一堆没测过的代码；
+    # 停用本身的行为在 check_stopped 里单独钉
+    import local_run
+    stopped = dict(local_run.STOPPED)
+    local_run.STOPPED = {}
+    check_stopped(local_run, stopped)
     check_actions()
     check_flow_tables()
     check_windows()
