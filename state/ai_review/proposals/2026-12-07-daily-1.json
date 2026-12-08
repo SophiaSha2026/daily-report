@@ -1,12 +1,14 @@
 {
  "id": "2026-12-07-daily-1",
  "date": "2026-12-07",
- "status": "pending",
+ "status": "applied",
  "created": "2026-12-08T06:29:16+08:00",
  "type": "code",
  "title": "重训到期判据收成一份",
  "detail": "src/breakout/daily.py 新增 model_refit_reason(meta, fp)，返回 None 或原因（指纹变、权重变、超龄），load_or_fit 和 local_run.model_due 都调它，边界只在这一处写。selftest_breakout 加用例：age = MODEL_MAX_AGE-1、MODEL_MAX_AGE、MODEL_MAX_AGE+1 三个值上，model_due 和 load_or_fit 的结论必须一致。",
  "expected_effect": "重估链只在真重训那天跑，不再出现「链跑了、模型没换」再隔天重跑一遍的情况。",
  "risk": "改的是 daily.py，不碰 features/chips/label/build 四个文件，不影响模型指纹。",
- "how_to_verify": "跑 selftest_breakout 和 selftest_gui；下一个到期日的日志里，「先跑月度重估链」和「重训模型」应当同一天出现。"
+ "how_to_verify": "跑 selftest_breakout 和 selftest_gui；下一个到期日的日志里，「先跑月度重估链」和「重训模型」应当同一天出现。",
+ "updated": "2026-12-08T07:09:51+08:00",
+ "note": "代码提案不自动改代码；已记入 docs/breakout_log.md 待办"
 }

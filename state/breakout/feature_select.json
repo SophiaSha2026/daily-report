@@ -1,6 +1,6 @@
 {
  "fingerprint": "28d0fb539ceaa459ec8a163badf718d3",
- "fit_date": "2026-11-08",
+ "fit_date": "2026-12-08",
  "start": 102,
  "end": 49,
  "keep": [
@@ -11,47 +11,47 @@
   "above_ma60__last",
   "rs60__last",
   "chip_win__last",
-  "ma_align__mean",
+  "ma_align__last",
   "rs20__last",
   "atr_ratio__last",
   "chip_dev__mean",
   "ma20_slope5__mean",
   "up_vol_share20__last",
-  "chip_conc90__last",
   "chip_peak__last",
+  "chip_conc90__last",
   "gdhs_level__last",
   "x_light_top__last",
   "x_holder_chip__last",
   "vol_compress__last",
   "dist_52w_low__slope",
-  "amt_ma20__slope",
   "vol_ratio20__last",
+  "amt_ma20__slope",
   "vol_compress__mean",
   "range_compress__last",
   "turn_std20__last",
   "x_squeeze_burst__mean",
+  "mkt_ret5__last",
   "range_compress__mean",
   "x_squeeze_burst__last",
   "rs60__slope",
+  "dist_52w_high__slope",
   "dist_52w_high__last",
   "gdhs_level__slope",
-  "dist_52w_high__slope",
+  "mkt_ret5__mean",
   "chip_dev__slope",
   "turn_pct__slope",
-  "mkt_ret5__last",
-  "gdhs_chg3__mean",
   "atr_ratio__slope",
-  "boll_width__slope",
+  "gdhs_chg3__mean",
   "vol_ratio5__mean",
+  "mkt_breadth__last",
+  "boll_width__slope",
   "chip_win__slope",
   "rs20__slope",
   "chip_conc_chg20__last",
-  "mkt_breadth__last",
-  "mkt_ret5__mean",
   "ma20_slope5__slope",
   "ma_align__slope",
-  "chip_peak__slope",
   "vol_ratio5__last",
+  "chip_peak__slope",
   "x_light_top__slope"
  ],
  "dropped": {
@@ -89,20 +89,20 @@
   "collinear": [
    "turn_pct__last",
    "boll_width__mean",
-   "dist_52w_low__mean",
    "amt_ma20__mean",
+   "dist_52w_low__mean",
    "above_ma60__mean",
    "rs60__mean",
    "chip_win__mean",
-   "ma_align__last",
+   "ma_align__mean",
    "chip_dev__last",
    "ma20_slope5__last",
    "rs20__mean",
    "atr_ratio__mean",
    "up_vol_share20__mean",
    "obv_slope20__last",
-   "obv_slope20__mean",
    "chip_peak__mean",
+   "obv_slope20__mean",
    "chip_conc90__mean",
    "gdhs_level__mean",
    "x_light_top__mean",
@@ -111,8 +111,8 @@
    "turn_std20__mean",
    "gdhs_chg3__last",
    "dist_52w_high__mean",
-   "chip_conc_chg20__mean",
-   "mkt_breadth__mean"
+   "mkt_breadth__mean",
+   "chip_conc_chg20__mean"
   ]
  },
  "n_dropped": {
@@ -122,205 +122,204 @@
  },
  "ic_table": {
   "turn_pct__mean": {
-   "ic": 0.0748,
+   "ic": 0.0741,
    "flip": 0.03
   },
   "boll_width__last": {
-   "ic": 0.0667,
+   "ic": 0.0661,
    "flip": 0.0
   },
   "dist_52w_low__last": {
-   "ic": 0.0585,
-   "flip": 0.06
+   "ic": 0.0576,
+   "flip": 0.05
   },
   "amt_ma20__last": {
-   "ic": 0.0572,
+   "ic": 0.0568,
    "flip": 0.08
   },
   "above_ma60__last": {
-   "ic": 0.049,
+   "ic": 0.0485,
    "flip": 0.03
   },
   "rs60__last": {
-   "ic": 0.0441,
-   "flip": 0.19
+   "ic": 0.0434,
+   "flip": 0.21
   },
   "chip_win__last": {
-   "ic": 0.0397,
-   "flip": 0.06
+   "ic": 0.0392,
+   "flip": 0.05
   },
-  "ma_align__mean": {
-   "ic": 0.0388,
-   "flip": 0.06
+  "ma_align__last": {
+   "ic": 0.0382,
+   "flip": 0.05
   },
   "rs20__last": {
-   "ic": 0.0375,
-   "flip": 0.14
+   "ic": 0.037,
+   "flip": 0.16
   },
   "atr_ratio__last": {
-   "ic": 0.0338,
+   "ic": 0.0336,
    "flip": 0.11
   },
   "chip_dev__mean": {
-   "ic": 0.0334,
-   "flip": 0.22
+   "ic": 0.0329,
+   "flip": 0.24
   },
   "ma20_slope5__mean": {
-   "ic": 0.033,
-   "flip": 0.17
+   "ic": 0.0325,
+   "flip": 0.18
   },
   "up_vol_share20__last": {
-   "ic": 0.0293,
-   "flip": 0.08
-  },
-  "chip_conc90__last": {
-   "ic": 0.0269,
-   "flip": 0.06
-  },
-  "chip_peak__last": {
-   "ic": -0.0269,
-   "flip": 0.14
-  },
-  "gdhs_level__last": {
-   "ic": 0.0217,
-   "flip": 0.22
-  },
-  "x_light_top__last": {
-   "ic": -0.0212,
-   "flip": 0.14
-  },
-  "x_holder_chip__last": {
-   "ic": -0.019,
+   "ic": 0.0288,
    "flip": 0.11
   },
+  "chip_peak__last": {
+   "ic": -0.0267,
+   "flip": 0.16
+  },
+  "chip_conc90__last": {
+   "ic": 0.0266,
+   "flip": 0.05
+  },
+  "gdhs_level__last": {
+   "ic": 0.0218,
+   "flip": 0.21
+  },
+  "x_light_top__last": {
+   "ic": -0.0213,
+   "flip": 0.13
+  },
+  "x_holder_chip__last": {
+   "ic": -0.0185,
+   "flip": 0.16
+  },
   "vol_compress__last": {
-   "ic": 0.0184,
+   "ic": 0.0185,
    "flip": 0.03
   },
   "dist_52w_low__slope": {
    "ic": 0.0183,
    "flip": 0.08
   },
-  "amt_ma20__slope": {
-   "ic": 0.0173,
-   "flip": 0.14
-  },
   "vol_ratio20__last": {
-   "ic": 0.0171,
-   "flip": 0.06
+   "ic": 0.0173,
+   "flip": 0.05
+  },
+  "amt_ma20__slope": {
+   "ic": 0.017,
+   "flip": 0.16
   },
   "vol_compress__mean": {
    "ic": 0.0167,
-   "flip": 0.19
+   "flip": 0.21
   },
   "range_compress__last": {
-   "ic": 0.0161,
-   "flip": 0.17
+   "ic": 0.0163,
+   "flip": 0.18
   },
   "turn_std20__last": {
-   "ic": 0.0156,
-   "flip": 0.11
+   "ic": 0.0154,
+   "flip": 0.13
   },
   "x_squeeze_burst__mean": {
-   "ic": -0.0154,
+   "ic": -0.0153,
    "flip": 0.11
   },
+  "mkt_ret5__last": {
+   "ic": 0.0149,
+   "flip": 0.35
+  },
   "range_compress__mean": {
-   "ic": 0.0147,
-   "flip": 0.22
+   "ic": 0.0149,
+   "flip": 0.24
   },
   "x_squeeze_burst__last": {
-   "ic": -0.0134,
+   "ic": -0.0133,
    "flip": 0.11
   },
   "rs60__slope": {
-   "ic": 0.0131,
-   "flip": 0.08
-  },
-  "dist_52w_high__last": {
-   "ic": 0.0124,
-   "flip": 0.33
-  },
-  "gdhs_level__slope": {
-   "ic": 0.012,
-   "flip": 0.22
-  },
-  "dist_52w_high__slope": {
-   "ic": 0.012,
+   "ic": 0.013,
    "flip": 0.11
   },
+  "dist_52w_high__slope": {
+   "ic": 0.0119,
+   "flip": 0.11
+  },
+  "dist_52w_high__last": {
+   "ic": 0.0118,
+   "flip": 0.37
+  },
+  "gdhs_level__slope": {
+   "ic": 0.0118,
+   "flip": 0.24
+  },
+  "mkt_ret5__mean": {
+   "ic": 0.0116,
+   "flip": 0.29
+  },
   "chip_dev__slope": {
-   "ic": 0.0117,
-   "flip": 0.14
+   "ic": 0.0116,
+   "flip": 0.13
   },
   "turn_pct__slope": {
-   "ic": 0.0114,
+   "ic": 0.0115,
    "flip": 0.03
   },
-  "mkt_ret5__last": {
-   "ic": 0.0111,
-   "flip": 0.36
+  "atr_ratio__slope": {
+   "ic": 0.0107,
+   "flip": 0.26
   },
   "gdhs_chg3__mean": {
-   "ic": 0.0108,
-   "flip": 0.33
-  },
-  "atr_ratio__slope": {
    "ic": 0.0106,
-   "flip": 0.25
+   "flip": 0.32
+  },
+  "vol_ratio5__mean": {
+   "ic": 0.0092,
+   "flip": 0.18
+  },
+  "mkt_breadth__last": {
+   "ic": 0.0092,
+   "flip": 0.38
   },
   "boll_width__slope": {
    "ic": 0.0091,
-   "flip": 0.22
-  },
-  "vol_ratio5__mean": {
-   "ic": 0.0091,
-   "flip": 0.17
+   "flip": 0.21
   },
   "chip_win__slope": {
-   "ic": 0.009,
-   "flip": 0.11
+   "ic": 0.0088,
+   "flip": 0.13
   },
   "rs20__slope": {
-   "ic": 0.0089,
-   "flip": 0.25
+   "ic": 0.0087,
+   "flip": 0.24
   },
   "chip_conc_chg20__last": {
-   "ic": 0.0085,
-   "flip": 0.33
-  },
-  "mkt_breadth__last": {
-   "ic": 0.0084,
-   "flip": 0.39
-  },
-  "mkt_ret5__mean": {
-   "ic": 0.0083,
-   "flip": 0.31
+   "ic": 0.0082,
+   "flip": 0.34
   },
   "ma20_slope5__slope": {
-   "ic": 0.0071,
-   "flip": 0.25
+   "ic": 0.0067,
+   "flip": 0.26
   },
   "ma_align__slope": {
    "ic": 0.0067,
-   "flip": 0.17
-  },
-  "chip_peak__slope": {
-   "ic": -0.0066,
-   "flip": 0.19
+   "flip": 0.16
   },
   "vol_ratio5__last": {
-   "ic": 0.0066,
-   "flip": 0.11
+   "ic": 0.0067,
+   "flip": 0.13
+  },
+  "chip_peak__slope": {
+   "ic": -0.0064,
+   "flip": 0.16
   },
   "x_light_top__slope": {
-   "ic": -0.0055,
-   "flip": 0.19
+   "ic": -0.0053,
+   "flip": 0.18
   }
  },
  "l1_zero": [
-  "chip_dev__mean",
-  "turn_pct__slope",
-  "ma20_slope5__slope"
+  "range_compress__last",
+  "ma_align__slope"
  ]
 }

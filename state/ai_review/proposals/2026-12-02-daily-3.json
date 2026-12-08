@@ -1,12 +1,14 @@
 {
  "id": "2026-12-02-daily-3",
  "date": "2026-12-02",
- "status": "pending",
+ "status": "applied",
  "created": "2026-12-03T10:16:34+08:00",
  "type": "code",
  "title": "日线已覆盖目标日时，stage_update 也要落当天的 update_status",
  "detail": "src/breakout/backfill.py 的 stage_update：日线已经覆盖目标日、提前返回的那条分支，也要写一份 date=目标日的 update_status（short 和 new_codes 按当日日线重算，merge_check 照做）。src/local_run.py 的流程门对「update_status 日期 ≠ 目标日」现在只打一行日志，改成写进 run_meta（比如 update_status_stale=true），邮件抬头和控制台能看到",
  "expected_effect": "short_excluded、日线没补齐的那十几只和 merge_check 每天都有当天的账，审计能对上",
  "risk": "改的是 backfill 的写状态路径，要跑 selftest_breakout 和 e2e_check",
- "how_to_verify": "下一次正常运行后，update_status.json 的 date 等于目标日，日志里不再出现「不是 <目标日>」"
+ "how_to_verify": "下一次正常运行后，update_status.json 的 date 等于目标日，日志里不再出现「不是 <目标日>」",
+ "updated": "2026-12-08T07:09:32+08:00",
+ "note": "代码提案不自动改代码；已记入 docs/breakout_log.md 待办"
 }

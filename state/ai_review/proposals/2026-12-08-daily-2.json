@@ -1,0 +1,11 @@
+{
+ "id": "2026-12-08-daily-2",
+ "date": "2026-12-08",
+ "status": "pending",
+ "created": "2026-12-08T22:48:58+08:00",
+ "type": "code",
+ "title": "run_meta 写入 n_qualified",
+ "detail": "src/breakout/daily.py 落 run_meta 的地方，把 select_shadow 算出来的 >=97 分只数（日志里打印的那个 39）写进 n_qualified，和 score_stats.jsonl 用同一个变量",
+ "expected_effect": "run_meta 和 score_stats 的这个数字一致，控制台和复盘能读到",
+ "risk": "很小，只加一个字段"
+}

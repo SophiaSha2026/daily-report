@@ -1,0 +1,112 @@
+{
+ "kind": "daily",
+ "date": "2026-12-08",
+ "at": "2026-12-08T22:48:58+08:00",
+ "usd": 1.093,
+ "severity": "注意",
+ "summary": "12-08 起涨预测的日期、dry、发信记录和 sent 标记都对得上：run_meta.date=2026-12-08，dry=false，22:46:58 发信，日线合并没丢票（lost 0），清单 A 10 只、B 8 只，推送 ok。问题有三处。第一，发晚了：08:50 之后到 22:25 之间计划任务一次都没敲门，22:46 才发信，云端 20:46 已经发了托底提醒，12-07 也是这样（次日 06:27 才发）。第二，模型 07:01 重训了，但两条流水线的日志里都找不到是谁触发的；前一晚的重估链用的还是 11-08 的旧模型。第三，run_meta.n_qualified 是 null，和 score_stats 的 39 对不上。长期调整突破 12-07 那封是 05:49 发的，早于停用提交（06:13），今天没跑、没有 sent 标记，符合停用。",
+ "checked": [
+  "1 两条线 run_meta.date / dry / mail_sent / sent_marker",
+  "2 n_qualified / n_ok / rejected / short_excluded 对照 score_stats_60d；refit_rejected / drift_note；模型年龄；update_status.short",
+  "3 日志尾 WARNING / 超时 / 接手 / 推送；计划任务敲门记录（local_flow_breakout.log）",
+  "4 清单 A 板块构成和连续天数分布",
+  "5 真值：最近 12 份清单都还没定（bars ≤17）",
+  "6 push_status 和 regime_10d",
+  "7 AI 用量",
+  "附：git log 核对停用提交时间、alert 提交、重训时间来源（setup_tasks.ps1 的 WakeToRun、model4 日志）"
+ ],
+ "findings": [
+  {
+   "severity": "注意",
+   "where": "计划任务 DailyReport-Local-Evening / tools/local_flow_breakout.log",
+   "evidence": "日志里 12-08 08:50:01 那次之后，下一条就是 [2026-12-08T22:25:00] === run_local breakout ===，16:30~22:00 之间没有一次敲门记录。邮件 22:46:58 发出。git 有 1de117b alert: evening 2026-12-08（12:46Z = 北京 20:46）。12-07 也一样：本机 05:45 才开跑，06:27 发信，还有 dd7b8ac alert: evening 2026-12-07。setup_tasks.ps1:128 已经设了 -WakeToRun -StartWhenAvailable",
+   "why": "连续两天 16:30 的触发没唤醒机器（北京 16:30 = 美东 03:30），靠开机后补跑才发出。清单本身没错，但已经连着两天触发云端提醒；选股模型4 也要等这份日线",
+   "suggestion": "本机核对唤醒定时器有没有被电源计划关掉、机器是不是关机或休眠（休眠不认唤醒）"
+  },
+  {
+   "severity": "注意",
+   "where": "state/breakout/refit_status.json / state/breakout/model.json",
+   "evidence": "refit_status.at=2026-12-08T07:01:31+08:00，accepted=true，新模型前 10 命中 0.257、旧模型 0.192；model.fit_date=2026-12-08，train_cut=2026-11-03。12-07 那次跑的日志：06:22:51 重估链全部完成，06:23:00 用已有模型（2026-11-08 训练，30 天前）。local_flow_breakout.log 和 local_flow_model4.log 在 07:01 前后都没有重训记录",
+   "why": "该重训的时候确实重训了，今天用的模型 0 天。但这次重训不在流水线里，来源查不到；而且重估链（板块系数 shrink 2026-12-07T17:14:52）是在重训之前、用旧模型跑的，先后顺序反了（教训 36）。规则排序的清单 A 不靠模型，影响只在影子清单和模型那侧的常量，具体波及哪些常量没核实",
+   "suggestion": "查 07:01 是谁触发的（控制台的现在重学，还是手动跑），确认要不要用新模型补跑一次重估链"
+  },
+  {
+   "severity": "注意",
+   "where": "out_breakout/run_meta.json，src/breakout/daily.py 写 run_meta 的地方",
+   "evidence": "run_meta.n_qualified=null；score_stats_60d 12-08 的 n_qualified=39；日志写着模型影子清单 10 只（>=97 分 39 只）。12-07 的复盘也报过同样的问题",
+   "why": "同一个数字在两个产物里不一致，凡是读 run_meta 的地方（控制台、复盘）都拿不到它。邮件和清单 A 不受影响"
+  },
+  {
+   "severity": "注意",
+   "where": "STEP 2 build（日志用的是本机时间，属于已登记的例外）",
+   "evidence": "09:26:48 共同起点 2023-04-10 砍掉了 63 个交易日（全期最大 5549 只，起点当天 4998 只）。砍得这么多要核一下是不是该跑 backfill --stage refresh",
+   "why": "训练表的起点被砍掉 63 天，构建代码自己提示要核一下。之后又砍掉 5 天预热，到 2023-10-17，所以当天训练表照样能用"
+  },
+  {
+   "severity": "正常",
+   "where": "update_status / STEP 2",
+   "evidence": "requested 5581，appended 5536，stale 4，refetch 17 只全部成功；short 30 只就是 new_codes 那 30 只新股，short_excluded=0；merge_check lost 0；12-08 有 5547 行，前一日 5547 行（100%）",
+   "why": "没补齐的 30 只全是新股，不占名额上限，日线覆盖完整"
+  },
+  {
+   "severity": "正常",
+   "where": "run_meta 和 score_stats_60d",
+   "evidence": "候选 5383 只，剔除 343 只后 n_ok=5040（前几天 5021~5037）；n_qualified 39 落在近 60 日常见的 4~94 之间（11-27 的 925、11-30 的 1791 是普涨日）；top10_p_mean 0.325；drift_note 为空，refit_rejected=false",
+   "why": "没有异常值"
+  },
+  {
+   "severity": "正常",
+   "where": "清单 A",
+   "evidence": "板块：主板 4 只（600410 000158 002197 600839），科创 3 只，创业 2 只，北交所 1 只（920092）。连续天数：5 天 6 只，3 天 2 只，2 天 1 只，1 天 1 只，和 n_streak3=8 对得上。近 20 日涨幅 0.82~1.35",
+   "why": "板块不集中。北交所历史 22 次一次没中，这次只占 1 只"
+  },
+  {
+   "severity": "正常",
+   "where": "truth_recent_lists / truth_by",
+   "evidence": "最近 12 份清单 bars 0~17，都还没定，hit_rate_open 全是 null；汇总 379 次命中 45 次，命中率 11.9%（只有这一种口径，没有买得到口径，也没有基准）",
+   "why": "20 根还没走完，没法评。材料里的 truth_by 也没有买得到口径和同期基准，这一项今天判断不了"
+  },
+  {
+   "severity": "正常",
+   "where": "regime_10d",
+   "evidence": "12-08 上涨占比 0.9385，涨停 113，中位 +3.41%；12-04 上涨占比 0.083，跌停 81，中位 -4.33%；11-27 上涨占比 0.965，涨停 491",
+   "why": "10 天里普涨普跌来回切，波动大，但数据本身没问题；当天影子分数没出现 11-27 / 11-30 那种整体虚高"
+  },
+  {
+   "severity": "正常",
+   "where": "push_status / ai_usage / 长期调整突破",
+   "evidence": "push ok，22:47:02 推送 sent: breakout 2026-12-08；AI 当日 $0.97、当月 $3.95，警戒线是 $10 / $100；长期调整突破 12-07 那封 05:49:51 发出，停用提交 37ee58a 在 06:13（北京），12-08 没跑",
+   "why": "都正常，长期调整突破停用生效"
+  }
+ ],
+ "proposals": [
+  {
+   "type": "process",
+   "title": "查本机为什么 16:30 没被唤醒",
+   "detail": "本机跑 powercfg /waketimers 和 powercfg /q，确认交流电和电池下都开着「允许唤醒定时器」；查 12-07、12-08 北京 16:30 前后（美东 03:30）的系统事件日志，看是关机、休眠还是睡眠。休眠和关机唤醒不了，要换成睡眠，或者让机器整夜开着",
+   "expected_effect": "起涨预测回到 16:30~17:00 发信，不再连着触发云端 20:30 提醒",
+   "risk": "整夜开机或睡眠更耗电"
+  },
+  {
+   "type": "code",
+   "title": "run_meta 写入 n_qualified",
+   "detail": "src/breakout/daily.py 落 run_meta 的地方，把 select_shadow 算出来的 >=97 分只数（日志里打印的那个 39）写进 n_qualified，和 score_stats.jsonl 用同一个变量",
+   "expected_effect": "run_meta 和 score_stats 的这个数字一致，控制台和复盘能读到",
+   "risk": "很小，只加一个字段"
+  },
+  {
+   "type": "process",
+   "title": "重训和重估链的先后顺序",
+   "detail": "模型到期那天，先重训、验收通过，再跑 tools/refit_chain.py；手动重训以后，要在控制台补跑一次「月度重估」。这次是 07:01 重训，重估链却在 06:22 用 11-08 的旧模型跑完了。建议现在就用 12-08 的模型补跑一次重估链",
+   "expected_effect": "板块系数、分档这些常量和当前模型对得上",
+   "risk": "重估链大约要跑 17 分钟"
+  },
+  {
+   "type": "process",
+   "title": "在计划任务区块盯「目标日当晚没敲门」",
+   "detail": "控制台计划任务区块已经有最近几次敲门的记录。加一条判断：交易日北京 17:30 起涨预测还没有一次敲门，就标红",
+   "expected_effect": "不用等云端 20:30 的提醒就能发现机器没醒",
+   "risk": "要是机器真没开，标红也没人看到，只能作为补充"
+  }
+ ]
+}

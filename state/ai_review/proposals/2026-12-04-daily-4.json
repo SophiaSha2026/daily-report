@@ -1,12 +1,14 @@
 {
  "id": "2026-12-04-daily-4",
  "date": "2026-12-04",
- "status": "pending",
+ "status": "applied",
  "created": "2026-12-04T17:57:23+08:00",
  "type": "code",
  "title": "run_meta 补上 n_qualified",
  "detail": "src/breakout/daily.py 写 run_meta 时，按规则排序那条路径也把影子模型大于等于 97 分的只数写进 n_qualified，和 score_stats.jsonl 用同一个变量。",
  "expected_effect": "run_meta 和 score_stats 对同一个数记得一致，复盘时不再出现 null。",
  "risk": "只是多记一个字段，不影响谁上榜。",
- "how_to_verify": "selftest_breakout 通过，下一次 run_meta.n_qualified 等于 score_stats 当天的值"
+ "how_to_verify": "selftest_breakout 通过，下一次 run_meta.n_qualified 等于 score_stats 当天的值",
+ "updated": "2026-12-08T07:09:47+08:00",
+ "note": "代码提案不自动改代码；已记入 docs/breakout_log.md 待办"
 }

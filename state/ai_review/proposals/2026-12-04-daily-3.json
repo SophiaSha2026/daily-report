@@ -1,12 +1,14 @@
 {
  "id": "2026-12-04-daily-3",
  "date": "2026-12-04",
- "status": "pending",
+ "status": "applied",
  "created": "2026-12-04T17:57:23+08:00",
  "type": "process",
  "title": "补查近 20 个交易日漏掉的 9 天起涨预测清单",
  "detail": "查 11-10~12、11-17~19、11-25、11-26、12-01 这几天 evening_check 有没有发提醒、本机当天有没有开机，再决定要不要用 tools/rerun_breakout.py 补算清单，只补真值、不补发邮件。",
  "expected_effect": "真值统计不再缺将近一半的日子；分清漏发是没开机还是流程故障。",
  "risk": "补算会用当时的模型，但和当天如果真跑出来的结果可能不完全一样。",
- "how_to_verify": "truth_recent_lists 里这几天都有记录"
+ "how_to_verify": "truth_recent_lists 里这几天都有记录",
+ "updated": "2026-12-08T07:09:46+08:00",
+ "note": "流程提案：记录"
 }

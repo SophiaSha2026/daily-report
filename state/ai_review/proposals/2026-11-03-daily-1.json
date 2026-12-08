@@ -1,7 +1,7 @@
 {
  "id": "2026-11-03-daily-1",
  "date": "2026-11-03",
- "status": "pending",
+ "status": "applied",
  "created": "2026-11-03T17:54:42+08:00",
  "type": "process",
  "title": "查清计划任务到点没触发",
@@ -9,6 +9,6 @@
  "expected_effect": "找到 52 分钟、42 分钟这类延迟的原因，17:58 能准点发",
  "risk": "只读排查，没有风险",
  "how_to_verify": "下一个交易日 tools/local_flow_pullback.log 里有 17:40:0x 的触发头",
- "updated": "2026-12-08T06:06:17+08:00",
- "note": "没落地：起涨预测正在跑（pid 484），等它跑完再点"
+ "updated": "2026-12-08T07:07:34+08:00",
+ "note": "流程提案：记录"
 }

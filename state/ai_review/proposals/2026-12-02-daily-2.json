@@ -1,12 +1,14 @@
 {
  "id": "2026-12-02-daily-2",
  "date": "2026-12-02",
- "status": "pending",
+ "status": "applied",
  "created": "2026-12-03T10:16:34+08:00",
  "type": "process",
  "title": "查 12-01 和 12-02 晚上计划任务为什么没起作用",
  "detail": "在控制台排期页 / tasks_panel 看 DailyReport-Local-Evening 和 DailyReport-Local-Pullback 在 12-01、12-02 两晚最近几次敲门的结果码，还有机器那两晚开没开机、插没插电。11 月有 8 个交易日两条线都没发（11-10~12、11-17~19、11-25~26），先确认是没开机，还是任务被停用 / 敲门失败",
  "expected_effect": "把漏发分成「机器没开」和「任务坏了」两类，后者可以修",
  "risk": "无",
- "how_to_verify": "/api/tasks 能看到 12-01、12-02 16:30 之后的 LastRunTime 和 LastTaskResult"
+ "how_to_verify": "/api/tasks 能看到 12-01、12-02 16:30 之后的 LastRunTime 和 LastTaskResult",
+ "updated": "2026-12-08T07:09:30+08:00",
+ "note": "流程提案：记录"
 }

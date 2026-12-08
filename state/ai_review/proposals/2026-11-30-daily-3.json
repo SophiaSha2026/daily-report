@@ -1,12 +1,14 @@
 {
  "id": "2026-11-30-daily-3",
  "date": "2026-11-30",
- "status": "pending",
+ "status": "applied",
  "created": "2026-11-30T22:54:53+08:00",
  "type": "code",
  "title": "漂移告警的基线只取同一个模型，抬头带上全市场涨跌",
  "detail": "src/breakout/daily.py 的 drift_note：基线只取和当天 model_date 相同的天数，不足 10 天时写明基线天数少。告警句子后面附上当天 regime 的涨的占比和中位涨跌（state/regime_daily.jsonl），比如 11-30 就是「涨的占 88.85%、中位 +3.003%」。",
  "expected_effect": "不再拿旧模型的分数当基线；用户一眼能看出这次漂移是不是普涨日带出来的。",
  "risk": "刚换模型那几天基线天数少，告警可能多发或少发；只改提示文字，不改选票。",
- "how_to_verify": "用 11-20、11-27、11-30 的 score_stats 重算告警文字，基线天数应该只算 11-06 之后的日子。"
+ "how_to_verify": "用 11-20、11-27、11-30 的 score_stats 重算告警文字，基线天数应该只算 11-06 之后的日子。",
+ "updated": "2026-12-08T07:09:26+08:00",
+ "note": "代码提案不自动改代码；已记入 docs/breakout_log.md 待办"
 }

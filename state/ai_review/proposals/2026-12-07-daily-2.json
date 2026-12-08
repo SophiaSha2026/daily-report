@@ -1,12 +1,14 @@
 {
  "id": "2026-12-07-daily-2",
  "date": "2026-12-07",
- "status": "pending",
+ "status": "applied",
  "created": "2026-12-08T06:29:16+08:00",
  "type": "code",
  "title": "board_adj.made_at 改北京时间",
  "detail": "板块系数的生成时间戳（refit_chain / exp_window 写 board_adj.json 的地方）改用 bjtime.now_bj().isoformat()，带 +08:00。",
  "expected_effect": "日志「板块系数用收缩估计（…）」里的时间和其余日志用同一个时区。",
  "risk": "如果有代码拿 made_at 去比文件时间，要一起检查。",
- "how_to_verify": "重估链跑完后看 board_adj.json 的 made_at 是否带 +08:00。"
+ "how_to_verify": "重估链跑完后看 board_adj.json 的 made_at 是否带 +08:00。",
+ "updated": "2026-12-08T07:09:52+08:00",
+ "note": "代码提案不自动改代码；已记入 docs/breakout_log.md 待办"
 }

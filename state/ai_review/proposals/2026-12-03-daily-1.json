@@ -1,12 +1,14 @@
 {
  "id": "2026-12-03-daily-1",
  "date": "2026-12-03",
- "status": "pending",
+ "status": "applied",
  "created": "2026-12-03T16:56:03+08:00",
  "type": "process",
  "title": "补发后核对两条线都补齐",
  "detail": "人工补跑某一天时，对照 state/sent 看两条线是不是都有 <线>_<日>.json。12-02 只补了起涨预测（12-03 10:14），长期调整突破就漏了。",
  "expected_effect": "不再出现一条线补了、另一条线静默缺失的情况",
  "risk": "无",
- "how_to_verify": "state/sent 下 breakout_ 和 pullback_ 的日期集合相同（pullback 从 2026-09-28 起）"
+ "how_to_verify": "state/sent 下 breakout_ 和 pullback_ 的日期集合相同（pullback 从 2026-09-28 起）",
+ "updated": "2026-12-08T07:09:35+08:00",
+ "note": "流程提案：记录"
 }
