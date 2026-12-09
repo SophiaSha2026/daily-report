@@ -3,90 +3,90 @@
     "code":"600410",
     "name":"华胜天成",
     "score":100.0,
-    "ret20":1.3515007899,
-    "streak":5,
-    "close":29.77,
+    "ret20":1.2808,
+    "streak":6,
+    "close":28.51,
+    "board":"main"
+  },
+  {
+    "code":"000158",
+    "name":"常山北明",
+    "score":100.0,
+    "ret20":1.2524531668,
+    "streak":6,
+    "close":25.25,
     "board":"main"
   },
   {
     "code":"301391",
     "name":"卡莱特",
     "score":100.0,
-    "ret20":1.2675086108,
-    "streak":5,
-    "close":79.0,
-    "board":"chinext"
-  },
-  {
-    "code":"000158",
-    "name":"常山北明",
-    "score":100.0,
-    "ret20":1.2163120567,
-    "streak":5,
-    "close":25.0,
-    "board":"main"
-  },
-  {
-    "code":"300324",
-    "name":"旋极信息",
-    "score":100.0,
-    "ret20":1.0453172205,
-    "streak":5,
-    "close":6.77,
+    "ret20":1.1209196707,
+    "streak":6,
+    "close":74.72,
     "board":"chinext"
   },
   {
     "code":"002197",
     "name":"证通电子",
     "score":100.0,
-    "ret20":1.0177619893,
-    "streak":5,
-    "close":11.36,
+    "ret20":0.9064124783,
+    "streak":6,
+    "close":11.0,
     "board":"main"
+  },
+  {
+    "code":"300324",
+    "name":"旋极信息",
+    "score":100.0,
+    "ret20":0.8882352941,
+    "streak":6,
+    "close":6.42,
+    "board":"chinext"
   },
   {
     "code":"688629",
     "name":"华丰科技",
     "score":100.0,
-    "ret20":0.9542421354,
-    "streak":5,
-    "close":143.5,
+    "ret20":0.8381770145,
+    "streak":6,
+    "close":139.15,
     "board":"star"
-  },
-  {
-    "code":"920092",
-    "name":"汉鑫科技",
-    "score":100.0,
-    "ret20":0.875,
-    "streak":3,
-    "close":43.95,
-    "board":"bj"
   },
   {
     "code":"688489",
     "name":"三未信安",
     "score":100.0,
-    "ret20":0.8190515807,
-    "streak":3,
-    "close":43.73,
+    "ret20":0.9189189189,
+    "streak":4,
+    "close":46.15,
     "board":"star"
-  },
-  {
-    "code":"600839",
-    "name":"四川长虹",
-    "score":100.0,
-    "ret20":0.828460039,
-    "streak":2,
-    "close":9.38,
-    "board":"main"
   },
   {
     "code":"688820",
     "name":"盛合晶微",
     "score":100.0,
-    "ret20":0.9175018333,
-    "streak":1,
-    "close":156.89,
+    "ret20":0.8388278388,
+    "streak":2,
+    "close":155.62,
     "board":"star"
+  },
+  {
+    "code":"301316",
+    "name":"慧博云通",
+    "score":100.0,
+    "ret20":0.8557025835,
+    "streak":1,
+    "close":58.9,
+    "board":"chinext"
+  },
+  {
+    "code":"002642",
+    "name":"荣联科技",
+    "score":100.0,
+    "ret20":0.8544395924,
+    "streak":1,
+    "close":12.74,
+    "board":"main"
   }
 ]

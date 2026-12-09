@@ -1,0 +1,121 @@
+{
+ "kind": "daily",
+ "date": "2026-12-09",
+ "at": "2026-12-09T18:01:32+08:00",
+ "usd": 0.929,
+ "severity": "注意",
+ "summary": "2026-12-09 起涨预测按时发出，口径对得上：run_meta.date=2026-12-09，dry=false，18:00:00 发信，sent 标记已推送，push ok。模型 12-08 刚按 30 天到期重训并验收通过（top10 0.257 对旧模型 0.192），今天沿用没有重训，这样做是对的。打分数（>=97 分 54 只）、剔除数（343）、能用的只数（n_ok 5038）都在近 60 天的正常范围，日志里没有 WARNING、ERROR、超时或接手。长期调整突破 12-07 起停用，今天没跑、没发信，符合 STOPPED。有三点要留意，但都不影响当天清单：卡莱特同时在清单 A 和 B；按公司名判断 10 只里至少 6 只是 IT 服务/软件；材料里 12 份清单没有一份已定真值，第 5 项核不了。",
+ "checked": [
+  "1 起涨预测 run_meta.date=目标日 2026-12-09、dry=false、mail_sent(2026-12-09 18:00:00, A10/B6)、sent_marker=true 全部齐；长期调整突破 STOPPED={'pullback':'2026-12-07'}，今天不跑属预期",
+  "2 n_qualified(score_stats 54)、n_ok 5038、rejected 343、short_excluded 0、refit_rejected false、drift_note 空、model.fit_date 2026-12-08（1 天）、update_status.short 29（全是新股）",
+  "3 日志尾：WARNING/ERROR/超时/接手/推送失败 都没有；STEP 3/4 两步各有产出日期",
+  "4 板块构成 main4/chinext3/star3；连续天数 6天x6、4天x1、2天x1、首日x2；A 和 B 有重叠",
+  "5 真值：truth_recent_lists 12 份 final 全是 false，没有可比的 hit_rate_open；truth_by 合计 379 只、命中 45、11.9%",
+  "6 push_status ok；regime_10d 极值回看",
+  "7 AI 用量：今天 $0、本月 $5.04/100，没到警戒线；12-08 日复盘 22:48 跑过"
+ ],
+ "findings": [
+  {
+   "severity": "正常",
+   "where": "out_breakout/run_meta.json + mail_sent.json + state/sent",
+   "evidence": "run_meta.date=2026-12-09, dry=false; mail_sent.at=2026-12-09T18:00:00+08:00 n_a=10 n_b=6; 日志 '18:00:00 邮件已发出：起涨预测 2026-12-09：A 10 只 / B 6 只'、'18:00:05 已推送: sent: breakout 2026-12-09'",
+   "why": "日期、试跑标记、发信、sent 标记四项都对得上目标日"
+  },
+  {
+   "severity": "正常",
+   "where": "state/breakout/model.json + refit_status.json",
+   "evidence": "旧模型 fit_date 2026-11-08 → 新模型 2026-12-08（满 30 天）；refit_status accepted=true，new top10 0.2567 / ap 0.0991 对 old 0.1917 / 0.0614；今天日志 '用已有模型（2026-12-08 训练，1 天前，49 个特征）'",
+   "why": "到期那天重训了，今天没有重训，验收也过了，重训时机没问题"
+  },
+  {
+   "severity": "正常",
+   "where": "score_stats.jsonl / run_meta",
+   "evidence": "今天 >=97 分 54 只，近 35 天中位约 27，常态在 1~94 之间，925/1791 那两天是 11-27/11-30 普涨日；n_ok 5038，近 10 天在 5021~5040 之间；rejected 343 = 5381-5038；drift_note 为空",
+   "why": "数量都在常态范围内。run_meta.n_qualified 是 null，是因为 ret20 规则下这一项不落 run_meta，score_stats 里有 54，前后一致"
+  },
+  {
+   "severity": "正常",
+   "where": "state/breakout/update_status.json（STEP 2 补日线）",
+   "evidence": "appended 5540, missing 0, merge_check ok expected 5550 = target_rows 5550 lost 0；short 29 只全在 new_codes 里，日志 '整段重拉没拉到目标日 29 只（其中新股 29 只）'；日线覆盖 99.8%，前一日比 100.0%",
+   "why": "没拉到的全是新股，不计入 50 只的上限（教训 43），short_excluded=0，清单没有受影响"
+  },
+  {
+   "severity": "注意",
+   "where": "清单 A 与清单 B 的交集（run_meta / list_a / list_b）",
+   "evidence": "301391 卡莱特 同时在 list_a（ret20 1.121，streak 6，chinext）和 list_b（best 100，days 8，drop -9.5%，first 2026-11-27）",
+   "why": "同一只票既在「冲高密度」清单里，又在「可能见顶」清单里，读邮件的人拿到的是两个相反的信号。规则本身没有执行错，但邮件里没有标出这种重叠",
+   "suggestion": "核一下 export/邮件里对 A∩B 有没有专门标注；没有的话按下面的 code 提案加一个标记，不改选票"
+  },
+  {
+   "severity": "注意",
+   "where": "清单 A 构成（list_a）",
+   "evidence": "板块分布 main 4 / chinext 3 / star 3，不集中；但按公司名判断，华胜天成、常山北明、证通电子、旋极信息、慧博云通、荣联科技 6 只是 IT 服务/软件，再加上三未信安（密码）共 7 只。连续天数：6 天 6 只，n_streak3=7",
+   "why": "板块（交易所）维度分散，看不出行业集中；按名字推断行业高度集中在同一题材，一次题材回调可能同时打到 6~7 只。材料里没有行业字段，这一条是推断",
+   "suggestion": "把行业字段放进复盘材料，以后就不用按名字推断（见 code 提案）"
+  },
+  {
+   "severity": "注意",
+   "where": "truth_recent_lists（第 5 项真值）",
+   "evidence": "12 份清单 final 全是 false，最早的 2026-11-16 bars=17 还不到 20；hit_rate_open 全是 null；regime_10d 的 base20 全是 null",
+   "why": "材料窗口里没有一份已定真值的清单，第 5 项「命中对同期基准」今天核不了。不是流水线故障（20 根还没走完），但这一项每天都会落空",
+   "suggestion": "材料改成至少包含最近 5 份 final=true 的清单（见 process 提案）"
+  },
+  {
+   "severity": "注意",
+   "where": "STEP 4 面板 + 邮件（logs）",
+   "evidence": "17:56:37 进 STEP 4，17:59:59 才写面板，中间 3 分 22 秒没有日志；STEP 3 打分出清单只用了 1.3 分钟",
+   "why": "这一步在日志里是黑箱。今天没出错，但哪天卡住了，从日志看不出卡在哪",
+   "suggestion": "STEP 4 里各子步骤（真值读取、AI 告警读取、面板渲染）各打一行带耗时的日志"
+  },
+  {
+   "severity": "注意",
+   "where": "STEP 2 特征表重建（build.py 日志）",
+   "evidence": "'共同起点 2023-04-10 砍掉了 63 个交易日（全期最大 5551 只，起点当天 4998 只）。砍得这么多要核一下是不是该跑 backfill --stage refresh'；训练表重建用时 13.4 分钟",
+   "why": "这是一条长期挂着的自检提示，不影响今天打分，但一直没人处理"
+  },
+  {
+   "severity": "注意",
+   "where": "regime_10d",
+   "evidence": "11-27 上涨占比 0.965、涨停 491、中位 +6.9%；12-04 上涨占比 0.083、跌停 81、中位 -4.33%；12-08 0.9385 / +3.41%；12-09 0.1838 / -1.41%；成交 14228 亿，5 日变化 -22%",
+   "why": "近 10 天多空大幅来回，有两天是单边极值，接下来几份清单的真值会被大盘波动主导。今天本身不是极值"
+  },
+  {
+   "severity": "正常",
+   "where": "长期调整突破（local_run.STOPPED）",
+   "evidence": "STOPPED={'pullback':'2026-12-07'}；最后一封是 12-08 05:49 发的 2026-12-07 目标日（A0/B3），之后没有运行",
+   "why": "停用之后没有误发。12-07 那封发生在停用代码生效之前，不是今天的问题"
+  },
+  {
+   "severity": "正常",
+   "where": "push_status / ai_usage",
+   "evidence": "push ok 2026-12-09T18:00:05；AI 今天 $0（0 次），本月 $5.04/5 次，警戒线 日 10 / 月 100；12-08 的日复盘 22:48 已记账 $1.09",
+   "why": "推送和用量都没有异常"
+  }
+ ],
+ "proposals": [
+  {
+   "type": "process",
+   "title": "复盘材料补上已定真值的清单",
+   "detail": "生成复盘材料时，truth_recent_lists 除了最近 12 份，再加上最近 5 份 final=true 的清单（带 hit_rate_open、base_open_final）。当前 20 根的窗口让最近 12 份清单永远没定",
+   "expected_effect": "第 5 项每天都能拿实发清单的买得到口径命中对同期基准，不会再落空",
+   "risk": "只改材料，不碰清单和邮件",
+   "how_to_verify": "明天的材料里至少有 5 条 final=true，hit_rate_open 不是 null"
+  },
+  {
+   "type": "code",
+   "title": "run_meta 的清单 A/B 带行业字段和 A∩B 标记",
+   "detail": "src/breakout/daily.py 落 run_meta / list_a.json / list_b.json 时，每只加上行业（来源用 cache/codes.csv 或已有的行业字段），A 和 B 都有的标 in_both；src/breakout/export.py 邮件里对 in_both 加一个文字标注。不改选票和排序",
+   "expected_effect": "行业集中度和 A/B 冲突可以直接从数据核，不用按名字推断；读邮件的人能看到卡莱特这种双重身份",
+   "risk": "改 export/daily 要跑 selftest_breakout；daily.py 不在模型指纹的四个文件里，不会触发重训",
+   "how_to_verify": "python src/selftest_breakout.py 断言失败 0；dry 试跑后 list_a.json 有 industry 字段，301391 带 in_both=true"
+  },
+  {
+   "type": "code",
+   "title": "STEP 4 分段打耗时日志",
+   "detail": "src/local_run.py flow_breakout 的面板 + 邮件这一步，以及 breakout/export.py 内部：面板渲染、真值和成绩读取、AI 告警读取、发信各打一行「完成，用时 X 秒」",
+   "expected_effect": "今天这 3 分 22 秒的空白能定位到具体子步骤，卡死时也知道卡在哪",
+   "risk": "只加日志；STEP_LIMIT 不变",
+   "how_to_verify": "下一次运行日志里 STEP 4 有分段耗时，各段加起来等于总耗时"
+  }
+ ]
+}
