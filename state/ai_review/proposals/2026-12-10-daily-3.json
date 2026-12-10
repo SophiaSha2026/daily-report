@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-10-daily-3",
+ "date": "2026-12-10",
+ "status": "pending",
+ "created": "2026-12-10T17:57:55+08:00",
+ "type": "code",
+ "title": "truth_by 只统计当前规则的清单并标明口径",
+ "detail": "src/breakout/truth.py 生成 truth_by 时，按 run_meta.rule 把 ret20 清单和旧模型清单分开，并给每个分桶加上 open / close 口径字段；score 分档里加 100 分一档或者去掉这一档。",
+ "expected_effect": "复盘时不会拿模型时期的 11.9% 命中给 ret20 清单背书。",
+ "risk": "ret20 规则 10-19 才上线，已定的样本很少，前几周分桶会是空的。",
+ "how_to_verify": "truth_by 的 all.n 等于 rule=ret20 且已定的清单行数。"
+}

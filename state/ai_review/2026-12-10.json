@@ -1,0 +1,102 @@
+{
+ "kind": "daily",
+ "date": "2026-12-10",
+ "at": "2026-12-10T17:57:55+08:00",
+ "usd": 0.892,
+ "severity": "注意",
+ "summary": "2026-12-10 起涨预测发信正常：日期对上目标日，不是试跑，mail_sent 和 sent 标记都在，17:56:35 发出，17:56:39 推送成功。长期调整突破 12-07 起已停用（local_run.STOPPED），今天没跑是对的。当天清单没有错。有三点需要注意：(1) 12-01 等 9 个交易日没有清单存档，连续在榜天数被截断，最大只能到 7；(2) 真值统计里现在的规则清单一份都还没定，看不出命中；(3) 清单 A 的 10 只都是 IT / 信创类票，题材很集中。",
+ "checked": [
+  "1 run_meta 日期 / dry / mail_sent / sent 标记（两条线）",
+  "2 n_qualified / n_ok / rejected / short_excluded 对照 60 日分布；refit_rejected / drift_note；模型 fit_date 年龄；update_status.short",
+  "3 日志尾：WARNING / ERROR / 超时 / 接手 / 推送；退出码 0 没做事的痕迹",
+  "4 清单 A 板块构成、连续天数分布，n_streak3 对账",
+  "5 真值：最近清单 hit_rate_open 和基准",
+  "6 push_status、regime_10d 极端值",
+  "7 AI 用量警戒线",
+  "补查：data/breakout/2026-11、2026-12 清单存档是否连续",
+  "补查：local_run.STOPPED 对长期调整突破的停用语义"
+ ],
+ "findings": [
+  {
+   "severity": "正常",
+   "where": "out_breakout/run_meta.json + mail_sent.json + state/sent",
+   "evidence": "run_meta.date=2026-12-10=目标日，dry=false；mail_sent.at=2026-12-10T17:56:35+08:00，n_a=10 / n_b=5 和 run_meta 一致；sent_marker=true；日志「17:56:35 邮件已发出：起涨预测 2026-12-10：A 10 只 / B 5 只」「17:56:39 已推送」",
+   "why": "产物日期、发信、标记三者对得上，不是试跑。"
+  },
+  {
+   "severity": "正常",
+   "where": "长期调整突破 / src/local_run.py:1181",
+   "evidence": "STOPPED = {\"pullback\": \"2026-12-07\"}；材料里 pullback run_meta.date 还停在 2026-12-07，今天没有新运行",
+   "why": "线已停用，今天不跑不发是对的。另外 12-07 那份 sent_marker=false，但日志写着「05:49:54 已推送: sent: pullback 2026-12-07」，两者对不上。这是停用前的旧账，不影响今天。"
+  },
+  {
+   "severity": "注意",
+   "where": "data/breakout/2026-11、2026-12 清单存档；连续在榜天数",
+   "evidence": "存档缺 11-10、11-11、11-12、11-17、11-18、11-19、11-25、11-26、12-01，共 9 天。regime_daily 里 12-01 有行（n=5547，adv_share 0.2758），说明那天是交易日。今天 5 只 streak=7，正好等于 12-02~12-10 的 7 个交易日",
+   "why": "连续天数按交易日回数，12-01 没有清单就断开，所以 7 是被截断的上限。真实在榜天数可能更长。MIN_STREAK=1，入选不受影响，但邮件里的「连续在榜」列、n_streak3=7、truth_by 的连续天数分桶都偏低。缺的 9 天在 score_stats 里也同样缺，没跑的原因还没查。",
+   "suggestion": "核对这 9 天的 tools/local_flow_breakout*.log 和 evening_check 提醒有没有发出。"
+  },
+  {
+   "severity": "注意",
+   "where": "清单 A 题材构成（out_breakout/list_a.json）",
+   "evidence": "板块分布：主板 4（000158、600410、002197、002642）、创业板 3（301391、300324、301316）、科创 2（688489、688820）、北交所 1（920092），按板块不算集中。但 10 只里至少 9 只按名称看是软件 / 信创 / 密码 / IT 服务（常山北明、华胜天成、证通电子、旋极信息、三未信安、慧博云通、荣联科技、汉鑫科技、卡莱特）。ret20 在 0.876~1.352 之间",
+   "why": "材料里没有行业字段，题材是按名称判断的。清单实际是同一个题材押注，当天结果没错。"
+  },
+  {
+   "severity": "注意",
+   "where": "truth（state/breakout/truth.json）→ 第 5 项",
+   "evidence": "truth_recent_lists 里 11-20~12-10 共 12 份全部 final=false（bars 最多 14 < 20），hit_rate_open 全为 null，base_open_final 全为 null。truth_by.score 只有 97 / 98 / 99 三档，合计 n=379，正好等于 all.n；今天清单 10 只都是 100 分，这一档不在统计里",
+   "why": "现在按 ret20 规则出的清单还没有已定的买得到口径成绩，没法和基准比。truth_by 用的是旧口径的样本，不能拿来给今天的清单背书。另外 truth_by 没标明是收盘口径还是买得到口径。"
+  },
+  {
+   "severity": "注意",
+   "where": "日志尾 build 步骤（breakout/build.py）",
+   "evidence": "「共同起点 2023-04-10 砍掉了 63 个交易日（全期最大 5552 只，起点当天 4998 只）。砍得这么多要核一下是不是该跑 backfill --stage refresh 把起点对齐」；这段日志时间戳是 04:36~04:50（build.py 用本机时间，属于教训 39 的例外）",
+   "why": "程序自己打出的待核提示，每天都会出现。不影响今天打分，日志里写着「用已有模型（2026-12-08 训练，2 天前）」。"
+  },
+  {
+   "severity": "正常",
+   "where": "run_meta / score_stats_60d / refit_status",
+   "evidence": "n_ok=5044=5385-341，short_excluded=0。>=97 分 117 只，来自日志和 score_stats；run_meta.n_qualified=null。近 60 日中位约 27，但 11-20 / 11-27 / 11-30 出过 630 / 925 / 1791。top10_p_mean=0.399，在区间内。refit_rejected=false，drift_note 为空。模型 fit 2026-12-08，2 天，12-08 那次重训验收 top10 0.257 对旧 0.192",
+   "why": "117 偏高但在近期范围内，模型只出影子清单，不进邮件。没有该重训而没重训、也没有不该重训却重训。run_meta.n_qualified 为 null 而日志和 score_stats 有值，是字段没落进 run_meta，不影响清单。"
+  },
+  {
+   "severity": "正常",
+   "where": "state/breakout/update_status.json",
+   "evidence": "appended 5542，short 28 只全在 new_codes 里（日志「其中新股 28 只」），missing 0，merge_check lost 0，日线覆盖 99.8%，前一日 100.0%",
+   "why": "新股不计入上限，没有老票缺数。"
+  },
+  {
+   "severity": "正常",
+   "where": "push_status / regime_10d / ai_usage",
+   "evidence": "push ok 17:56:39。regime 今天 adv_share 0.837、涨停 63、跌停 7、中位 +1.28%；近 10 日极端值在 11-27（adv 0.965、涨停 491、中位 +6.9%）和 12-04（adv 0.083、跌停 81、中位 -4.33%）。AI 今天 0 美元，本月 5.97 美元，警戒线 100，warn=false",
+   "why": "今天市场数据不极端。近 10 日波动大，但那是行情本身，不是数据错误。"
+  }
+ ],
+ "proposals": [
+  {
+   "type": "process",
+   "title": "起涨预测缺清单日要能被监控看到",
+   "detail": "近 22 个交易日里有 9 天没有清单存档（11-10/11/12、11-17/18/19、11-25/26、12-01），但这几天在 regime_daily 里都有行。建议在控制台学习卡片或 evening_check 加一项：最近 20 个交易日里，regime_daily 有行而 data/breakout/YYYY-MM/breakout_<日>.parquet 不存在的天数，大于 0 就标红并列出日期。",
+   "expected_effect": "漏发能在当天或次日被发现，不会等到连续天数被截断才看出来。",
+   "risk": "如果用户本来就安排某些天不跑，会出现误报，需要一个手工豁免列表。",
+   "how_to_verify": "按现在的存档跑一遍，应列出上面 9 天。"
+  },
+  {
+   "type": "code",
+   "title": "run_meta 落 n_qualified",
+   "detail": "src/breakout/daily.py 在 rule=ret20 路径写 run_meta 时，把 >=SCORE_MIN 的只数（日志里的「>=97 分 117 只」）写进 n_qualified，和 score_stats.jsonl 取同一个变量。",
+   "expected_effect": "run_meta 和 score_stats 口径一致，复盘不用再翻日志。",
+   "risk": "很低。selftest_breakout 里如果有断言 n_qualified 为空的，要跟着改。",
+   "how_to_verify": "python src/selftest_breakout.py 断言失败 0；下一次 run_meta.n_qualified 等于 score_stats 当日值。"
+  },
+  {
+   "type": "code",
+   "title": "truth_by 只统计当前规则的清单并标明口径",
+   "detail": "src/breakout/truth.py 生成 truth_by 时，按 run_meta.rule 把 ret20 清单和旧模型清单分开，并给每个分桶加上 open / close 口径字段；score 分档里加 100 分一档或者去掉这一档。",
+   "expected_effect": "复盘时不会拿模型时期的 11.9% 命中给 ret20 清单背书。",
+   "risk": "ret20 规则 10-19 才上线，已定的样本很少，前几周分桶会是空的。",
+   "how_to_verify": "truth_by 的 all.n 等于 rule=ret20 且已定的清单行数。"
+  }
+ ]
+}

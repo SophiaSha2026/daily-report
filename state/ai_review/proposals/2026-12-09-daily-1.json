@@ -1,12 +1,14 @@
 {
  "id": "2026-12-09-daily-1",
  "date": "2026-12-09",
- "status": "pending",
+ "status": "applied",
  "created": "2026-12-09T18:01:32+08:00",
  "type": "process",
  "title": "复盘材料补上已定真值的清单",
  "detail": "生成复盘材料时，truth_recent_lists 除了最近 12 份，再加上最近 5 份 final=true 的清单（带 hit_rate_open、base_open_final）。当前 20 根的窗口让最近 12 份清单永远没定",
  "expected_effect": "第 5 项每天都能拿实发清单的买得到口径命中对同期基准，不会再落空",
  "risk": "只改材料，不碰清单和邮件",
- "how_to_verify": "明天的材料里至少有 5 条 final=true，hit_rate_open 不是 null"
+ "how_to_verify": "明天的材料里至少有 5 条 final=true，hit_rate_open 不是 null",
+ "updated": "2026-12-10T08:01:19+08:00",
+ "note": "流程提案：记录"
 }

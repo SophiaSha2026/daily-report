@@ -1,92 +1,92 @@
 [
   {
-    "code":"600410",
-    "name":"华胜天成",
+    "code":"301391",
+    "name":"卡莱特",
     "score":100.0,
-    "ret20":1.2808,
-    "streak":6,
-    "close":28.51,
-    "board":"main"
+    "ret20":1.3522629,
+    "streak":7,
+    "close":81.6,
+    "board":"chinext"
   },
   {
     "code":"000158",
     "name":"常山北明",
     "score":100.0,
-    "ret20":1.2524531668,
-    "streak":6,
-    "close":25.25,
+    "ret20":1.3090909091,
+    "streak":7,
+    "close":25.4,
     "board":"main"
   },
   {
-    "code":"301391",
-    "name":"卡莱特",
+    "code":"600410",
+    "name":"华胜天成",
     "score":100.0,
-    "ret20":1.1209196707,
-    "streak":6,
-    "close":74.72,
-    "board":"chinext"
+    "ret20":1.1407692308,
+    "streak":7,
+    "close":27.83,
+    "board":"main"
   },
   {
     "code":"002197",
     "name":"证通电子",
     "score":100.0,
-    "ret20":0.9064124783,
-    "streak":6,
-    "close":11.0,
+    "ret20":0.963028169,
+    "streak":7,
+    "close":11.15,
     "board":"main"
   },
   {
     "code":"300324",
     "name":"旋极信息",
     "score":100.0,
-    "ret20":0.8882352941,
-    "streak":6,
-    "close":6.42,
+    "ret20":0.9060606061,
+    "streak":7,
+    "close":6.29,
     "board":"chinext"
-  },
-  {
-    "code":"688629",
-    "name":"华丰科技",
-    "score":100.0,
-    "ret20":0.8381770145,
-    "streak":6,
-    "close":139.15,
-    "board":"star"
   },
   {
     "code":"688489",
     "name":"三未信安",
     "score":100.0,
-    "ret20":0.9189189189,
-    "streak":4,
-    "close":46.15,
+    "ret20":0.9477321814,
+    "streak":5,
+    "close":45.09,
     "board":"star"
   },
   {
     "code":"688820",
     "name":"盛合晶微",
     "score":100.0,
-    "ret20":0.8388278388,
-    "streak":2,
-    "close":155.62,
+    "ret20":0.8756157635,
+    "streak":3,
+    "close":167.53,
     "board":"star"
   },
   {
     "code":"301316",
     "name":"慧博云通",
     "score":100.0,
-    "ret20":0.8557025835,
-    "streak":1,
-    "close":58.9,
+    "ret20":1.12998713,
+    "streak":2,
+    "close":66.2,
     "board":"chinext"
   },
   {
     "code":"002642",
     "name":"荣联科技",
     "score":100.0,
-    "ret20":0.8544395924,
-    "streak":1,
-    "close":12.74,
+    "ret20":1.0572687225,
+    "streak":2,
+    "close":14.01,
     "board":"main"
+  },
+  {
+    "code":"920092",
+    "name":"汉鑫科技",
+    "score":100.0,
+    "ret20":0.9181034483,
+    "streak":1,
+    "close":44.5,
+    "board":"bj"
   }
 ]

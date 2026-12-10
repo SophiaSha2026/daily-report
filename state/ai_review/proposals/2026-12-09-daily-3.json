@@ -1,12 +1,14 @@
 {
  "id": "2026-12-09-daily-3",
  "date": "2026-12-09",
- "status": "pending",
+ "status": "applied",
  "created": "2026-12-09T18:01:32+08:00",
  "type": "code",
  "title": "STEP 4 分段打耗时日志",
  "detail": "src/local_run.py flow_breakout 的面板 + 邮件这一步，以及 breakout/export.py 内部：面板渲染、真值和成绩读取、AI 告警读取、发信各打一行「完成，用时 X 秒」",
  "expected_effect": "今天这 3 分 22 秒的空白能定位到具体子步骤，卡死时也知道卡在哪",
  "risk": "只加日志；STEP_LIMIT 不变",
- "how_to_verify": "下一次运行日志里 STEP 4 有分段耗时，各段加起来等于总耗时"
+ "how_to_verify": "下一次运行日志里 STEP 4 有分段耗时，各段加起来等于总耗时",
+ "updated": "2026-12-10T08:01:25+08:00",
+ "note": "代码提案不自动改代码；已记入 docs/breakout_log.md 待办"
 }

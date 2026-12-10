@@ -1,12 +1,14 @@
 {
  "id": "2026-12-09-daily-2",
  "date": "2026-12-09",
- "status": "pending",
+ "status": "applied",
  "created": "2026-12-09T18:01:32+08:00",
  "type": "code",
  "title": "run_meta 的清单 A/B 带行业字段和 A∩B 标记",
  "detail": "src/breakout/daily.py 落 run_meta / list_a.json / list_b.json 时，每只加上行业（来源用 cache/codes.csv 或已有的行业字段），A 和 B 都有的标 in_both；src/breakout/export.py 邮件里对 in_both 加一个文字标注。不改选票和排序",
  "expected_effect": "行业集中度和 A/B 冲突可以直接从数据核，不用按名字推断；读邮件的人能看到卡莱特这种双重身份",
  "risk": "改 export/daily 要跑 selftest_breakout；daily.py 不在模型指纹的四个文件里，不会触发重训",
- "how_to_verify": "python src/selftest_breakout.py 断言失败 0；dry 试跑后 list_a.json 有 industry 字段，301391 带 in_both=true"
+ "how_to_verify": "python src/selftest_breakout.py 断言失败 0；dry 试跑后 list_a.json 有 industry 字段，301391 带 in_both=true",
+ "updated": "2026-12-10T08:01:27+08:00",
+ "note": "代码提案不自动改代码；已记入 docs/breakout_log.md 待办"
 }
