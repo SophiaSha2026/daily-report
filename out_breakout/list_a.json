@@ -3,90 +3,90 @@
     "code":"301391",
     "name":"卡莱特",
     "score":100.0,
-    "ret20":1.3522629,
-    "streak":7,
-    "close":81.6,
+    "ret20":1.5032410136,
+    "streak":8,
+    "close":84.96,
     "board":"chinext"
   },
   {
     "code":"000158",
     "name":"常山北明",
     "score":100.0,
-    "ret20":1.3090909091,
-    "streak":7,
-    "close":25.4,
-    "board":"main"
-  },
-  {
-    "code":"600410",
-    "name":"华胜天成",
-    "score":100.0,
-    "ret20":1.1407692308,
-    "streak":7,
-    "close":27.83,
+    "ret20":1.1267857143,
+    "streak":8,
+    "close":23.82,
     "board":"main"
   },
   {
     "code":"002197",
     "name":"证通电子",
     "score":100.0,
-    "ret20":0.963028169,
-    "streak":7,
-    "close":11.15,
+    "ret20":0.8362068966,
+    "streak":8,
+    "close":10.65,
     "board":"main"
-  },
-  {
-    "code":"300324",
-    "name":"旋极信息",
-    "score":100.0,
-    "ret20":0.9060606061,
-    "streak":7,
-    "close":6.29,
-    "board":"chinext"
   },
   {
     "code":"688489",
     "name":"三未信安",
     "score":100.0,
-    "ret20":0.9477321814,
-    "streak":5,
-    "close":45.09,
+    "ret20":1.0709534368,
+    "streak":6,
+    "close":46.7,
     "board":"star"
   },
   {
     "code":"688820",
     "name":"盛合晶微",
     "score":100.0,
-    "ret20":0.8756157635,
-    "streak":3,
-    "close":167.53,
+    "ret20":0.7723141459,
+    "streak":4,
+    "close":152.1,
     "board":"star"
-  },
-  {
-    "code":"301316",
-    "name":"慧博云通",
-    "score":100.0,
-    "ret20":1.12998713,
-    "streak":2,
-    "close":66.2,
-    "board":"chinext"
   },
   {
     "code":"002642",
     "name":"荣联科技",
     "score":100.0,
-    "ret20":1.0572687225,
-    "streak":2,
-    "close":14.01,
+    "ret20":1.0698689956,
+    "streak":3,
+    "close":14.22,
     "board":"main"
+  },
+  {
+    "code":"301316",
+    "name":"慧博云通",
+    "score":100.0,
+    "ret20":0.8427471117,
+    "streak":3,
+    "close":57.42,
+    "board":"chinext"
   },
   {
     "code":"920092",
     "name":"汉鑫科技",
     "score":100.0,
-    "ret20":0.9181034483,
-    "streak":1,
-    "close":44.5,
+    "ret20":0.9643493761,
+    "streak":2,
+    "close":44.08,
     "board":"bj"
+  },
+  {
+    "code":"002268",
+    "name":"电科网安",
+    "score":100.0,
+    "ret20":0.857898715,
+    "streak":1,
+    "close":24.58,
+    "board":"main"
+  },
+  {
+    "code":"000521",
+    "name":"长虹美菱",
+    "score":100.0,
+    "ret20":0.7857142857,
+    "streak":1,
+    "close":7.0,
+    "board":"main"
   }
 ]

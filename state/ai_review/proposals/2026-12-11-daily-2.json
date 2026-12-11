@@ -1,0 +1,11 @@
+{
+ "id": "2026-12-11-daily-2",
+ "date": "2026-12-11",
+ "status": "pending",
+ "created": "2026-12-11T18:00:54+08:00",
+ "type": "code",
+ "title": "run_meta 写入 n_qualified",
+ "detail": "src/breakout/daily.py 写 run_meta 时，把 select_shadow 算出的 >=SCORE_MIN 只数（score_stats 里已有的 n_qualified）一并写进去，口径和 score_stats.jsonl 同一份",
+ "expected_effect": "run_meta 和 score_stats 的同名字段不再一个空一个有值，复盘能直接对照",
+ "risk": "小：daily.py 不在模型指纹的四个文件里，不会触发重训；要跑 selftest_breakout"
+}
