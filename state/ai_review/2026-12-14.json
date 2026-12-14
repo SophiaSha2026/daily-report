@@ -1,0 +1,116 @@
+{
+ "kind": "daily",
+ "date": "2026-12-14",
+ "at": "2026-12-14T17:59:56+08:00",
+ "usd": 1.351,
+ "severity": "注意",
+ "summary": "起涨预测 2026-12-14 发信正常：run_meta.date = 目标日，dry=false，17:57:39 发信，sent 标记已推送，A 10 只 / B 7 只；日线 5549/5550 只补齐，merge_check 丢 0 只；模型 12-08 训练，到今天 6 天，没重训也没漂移告警。长期调整突破从 12-07 起停用，今天没跑，这是预期内的。三件事要留意，都不影响今天的清单：① 起涨预测计划任务从 11-02 起每天第一次敲门在北京 17:30，比定义的 16:30 晚 1 小时（美东 11-01 结束夏令时，时间正好对上）。② 卡莱特、慧博云通同时出现在清单 A 和清单 B。③ 材料里最近 12 份清单都还没满 20 根，没有一份真值已定；另外 12-01 等 9 个交易日根本没出清单，第 5 项核不了。",
+ "checked": [
+  "1 run_meta.date / dry / mail_sent / sent_marker（起涨预测、长期调整突破）",
+  "2 n_qualified / n_ok / rejected / short_excluded 对照 score_stats_60d；refit_rejected / drift_note；model.fit_date；update_status.short",
+  "3 日志尾 + tools/local_flow_breakout.log 全文：WARNING/ERROR/超时/接手/推送；今天各次计划任务敲门时刻",
+  "4 清单 A 板块构成和连续天数分布；A 和 B 有没有重叠",
+  "5 truth_recent_lists / truth_by：有没有已定的清单；对照 data/breakout 存档和 state/sent，看哪些交易日没出清单",
+  "6 push_status、regime_10d",
+  "7 ai_usage 对照日 / 月警戒线"
+ ],
+ "findings": [
+  {
+   "severity": "正常",
+   "where": "out_breakout/run_meta.json、mail_sent.json、state/sent/breakout_2026-12-14.json、push_status",
+   "evidence": "run_meta.date=2026-12-14，dry=false，n_a=10，n_b=7；mail_sent.at=2026-12-14T17:57:39+08:00，n_a/n_b 和 run_meta 一致；sent_marker=true；日志「17:57:44 已推送: sent: breakout 2026-12-14 [local]」；push_status.ok=true",
+   "why": "日期、口径、发信、标记、推送五样都对得上目标日"
+  },
+  {
+   "severity": "注意",
+   "where": "计划任务 DailyReport-Local-Evening（tools/setup_tasks.ps1 第 93 行定义 08:30Z，即北京 16:30；local_run.FLOWS 的 breakout 自动开跑时刻也是 16:30），对照 tools/local_flow_breakout.log",
+   "evidence": "今天第一次敲门是「[2026-12-14T17:30:01] === run_local breakout ===」，16:30 和 17:00 都没敲。同一时段机器开着：lu23 15:58 起每 15 分钟一次，events 15:29、15:59、16:29 都有记录。日志里 10-30 还有 16:30:01、17:00:01、17:30:01 三次；从 11-02 起每天第一次都是 17:30:01（11-02、11-03、12-09、12-10、12-11、12-14 都是）。美东 2026-11-01 结束夏令时，晚的正好是 1 小时",
+   "why": "已注册的触发器跟着本机夏令时走了，和 CLAUDE.md 说的「北京时刻不会漂」不符。今天 17:57 发出去，仍在「17:00 后」的承诺里，所以清单本身没错。但 16:30 起跑这个设计已经连续 6 周没生效：留给第一次跑出错后重试的余量少了 1 小时。Model5（09:30Z）和 Lu23 是 12 月注册的，现在时刻是对的，明年 3 月美东切回夏令时可能整体反向偏 1 小时",
+   "suggestion": "本机核对 Evening 触发器的 StartBoundary 带不带 Z 或偏移，按 UTC 重新注册；在控制台计划任务区块加一项健康检查：当天第一次敲门晚于 FLOWS 自动开跑时刻就标红"
+  },
+  {
+   "severity": "注意",
+   "where": "out_breakout/list_a.json 和 list_b.json",
+   "evidence": "301391 卡莱特：A 里 streak 9、ret20 1.31，B 里 drop -11.8%、days 11；301316 慧博云通：A 里 streak 4、ret20 1.0，B 里 drop -9.4%、days 5。12-09 的 AI 复盘也记过卡莱特同时在 A 和 B",
+   "why": "同一只票同一天既在「冲高密度」清单又在「可能见顶」清单，读邮件的人拿不准该怎么看。名单本身是按规则算出来的，数字没错",
+   "suggestion": "邮件和面板里给 A、B 都在的票加个标注，不动排序"
+  },
+  {
+   "severity": "注意",
+   "where": "真值 truth_recent_lists，对照 data/breakout/YYYY-MM/ 和 state/sent/",
+   "evidence": "最近 12 份清单（11-24 到 12-14）全部 final=false，最老的 11-24 才 14 根，hit_rate_open 全是 null。11-10、11-11、11-12、11-17、11-18、11-19、11-25、11-26、12-01 这 9 个交易日没有 breakout_*.parquet，也没有 sent 标记（regime 里 12-01 有 n=5548，确实是交易日）。truth_by.all 的 n=399，命中率 11.8%，材料没给口径，也没给同期基准",
+   "why": "第 5 项拿不到买得到口径和同期基准的对比，没法判断清单近期有没有跑赢。这 9 天缺单是历史问题，今天的清单不受影响；但真值样本会因此变稀，按连续天数分组的统计也会被打断",
+   "suggestion": "复盘材料里加两样：最近一份已定清单的 hit_rate_open 和 base_open_final；近 30 个交易日里没出清单的日期"
+  },
+  {
+   "severity": "正常",
+   "where": "update_status.json（STEP 2 补日线）",
+   "evidence": "requested 5581，appended 5545，missing 0，merge_check.lost 0；目标日 5549 行，前一日 5550 行。short 28 只和 new_codes 28 只完全是同一批，全是新股，所以 short_excluded=0",
+   "why": "没拉到的只有新股，新股本来就不计入上限"
+  },
+  {
+   "severity": "正常",
+   "where": "run_meta 和 score_stats_60d（STEP 3 打分 + 出清单）",
+   "evidence": "候选 5384 只，剔除 339 只，剩 5045 只；12-08 以来 n_ok 在 5038 到 5045 之间。>=97 分 35 只，近 60 天多在 13~54 只（异常日有 1、4、630、925、1791）；top10_p_mean 0.340。refit_rejected=false，drift_note 为空；model.fit_date=2026-12-08，距今 6 天，不到 30 天。run_meta 里 n_qualified=null，是因为 rule=ret20 时不往 run_meta 写这个字段，score_stats 里记的是 35",
+   "why": "各项计数都落在近期范围里；不该重训，也确实没重训（日志写「用已有模型（2026-12-08 训练，6 天前）」）"
+  },
+  {
+   "severity": "正常",
+   "where": "STEP 2 建特征表日志（build.py，用本机时间）",
+   "evidence": "「04:37:00 共同起点 2023-04-10 砍掉了 63 个交易日……要核一下」。日志里有这句，但没有 WARNING / ERROR / 超时 / 接手 / 推送失败；整条流程从 17:30:06 跑到 17:57:44",
+   "why": "这是建特征表时每天都打的提示，不是今天新出的异常；build.py 用美东时间是文档写明的例外"
+  },
+  {
+   "severity": "正常",
+   "where": "清单 A 构成",
+   "evidence": "板块：主板 5、创业板 2、科创板 2、北交所 1；连续天数 9/9/9/7/5/4/4/3/2/1，n_streak3=8，首日上榜只有西安饮食 1 只",
+   "why": "没有集中在某一个板块"
+  },
+  {
+   "severity": "正常",
+   "where": "长期调整突破 out_pullback/run_meta.json",
+   "evidence": "run_meta.date=2026-12-07，sent_marker=false；最后一次运行是 12-08 05:49 补发 12-07 那份",
+   "why": "12-07 起在 local_run.STOPPED 里停用，今天不跑不发是预期行为"
+  },
+  {
+   "severity": "正常",
+   "where": "regime_10d、ai_usage",
+   "evidence": "今天上涨占比 0.672，中位涨跌 +0.67%，涨停 52 / 跌停 14，成交 14929.7 亿（10 日最低，chg5 -5.5%）；极端日在 12-04（上涨占比 0.083、跌停 81），不是今天。AI 用量今天 $0，本月 $7.72，月警戒线 $100",
+   "why": "今天没有极端值，AI 用量远低于警戒线"
+  }
+ ],
+ "proposals": [
+  {
+   "type": "process",
+   "title": "按 UTC 重新注册起涨预测计划任务，核对所有任务的 StartBoundary",
+   "detail": "本机导出 DailyReport-Local-Evening 的 XML，看 StartBoundary 带不带 Z 或 +00:00。不带的话按 setup_tasks.ps1 -Only Evening 重新注册，并核对注册出来的触发器确实是 UTC 锚定。Model4、Model5、Lu23、Events、Sync 一起查，免得明年 3 月美东切回夏令时又整体偏 1 小时",
+   "expected_effect": "起涨预测恢复北京 16:30 第一次敲门，第一次失败后的重试余量多 1 小时",
+   "risk": "重新注册那一刻正好有任务在跑的话，可能打断它，要避开北京 16:00 到 18:30 再做",
+   "how_to_verify": "下一个交易日看 tools/local_flow_breakout.log 有没有「[日期T16:30:0x] === run_local breakout ===」"
+  },
+  {
+   "type": "code",
+   "title": "控制台计划任务健康检查加一项「首次敲门时刻」",
+   "detail": "在 src/gui/status.py 的 tasks_panel 健康判断里，读每个任务当天最近几次敲门，或者 NextRunTime 换算成北京时间，和 local_run.FLOWS 第五项（自动开跑时刻）比；晚 15 分钟以上就标红。selftest_gui 加一条用例钉住",
+   "expected_effect": "这次 6 周没人发现的 1 小时偏移，以后当天就能在控制台上看到",
+   "risk": "计划任务读的是本机时区，换算错了会误报；离线自测要用假的计划任务数据",
+   "how_to_verify": "把 Evening 临时注册成 09:30Z，控制台应当标红；改回来后恢复正常"
+  },
+  {
+   "type": "process",
+   "title": "每日复盘材料补真值基准和缺单日",
+   "detail": "生成复盘材料时多带两样：最近一份 final=true 清单的 hit_rate_open 和同期 base_open_final；近 30 个交易日里有 regime 记录、却没有 breakout_*.parquet 的日期",
+   "expected_effect": "第 5 项能真正核对；以后再出现像 12-01 那样整天没出清单的情况，第二天复盘就能看到",
+   "risk": "只多读几个已有文件，基本没有风险",
+   "how_to_verify": "下一次复盘材料里 truth 那一段带 base_open_final，并列出缺单日期"
+  },
+  {
+   "type": "code",
+   "title": "同时在清单 A 和清单 B 的票加标注",
+   "detail": "在 src/breakout/export.py 的面板和邮件表格里，给代码同时出现在 list_a 和 list_b 的行加一个「也在 B」标记。只是展示上的改动，不碰 select_a 和清单 B 的入选与排序",
+   "expected_effect": "读邮件时不会把同一只票的两种信号看漏，也不会把它们当成矛盾",
+   "risk": "export.py 不在模型指纹里，不会触发重训；selftest_breakout 的面板断言可能要跟着调",
+   "how_to_verify": "用 12-14 的清单重生成面板，卡莱特、慧博云通两行带上标记"
+  }
+ ]
+}

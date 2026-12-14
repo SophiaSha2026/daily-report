@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-14-daily-4",
+ "date": "2026-12-14",
+ "status": "pending",
+ "created": "2026-12-14T17:59:56+08:00",
+ "type": "code",
+ "title": "同时在清单 A 和清单 B 的票加标注",
+ "detail": "在 src/breakout/export.py 的面板和邮件表格里，给代码同时出现在 list_a 和 list_b 的行加一个「也在 B」标记。只是展示上的改动，不碰 select_a 和清单 B 的入选与排序",
+ "expected_effect": "读邮件时不会把同一只票的两种信号看漏，也不会把它们当成矛盾",
+ "risk": "export.py 不在模型指纹里，不会触发重训；selftest_breakout 的面板断言可能要跟着调",
+ "how_to_verify": "用 12-14 的清单重生成面板，卡莱特、慧博云通两行带上标记"
+}
