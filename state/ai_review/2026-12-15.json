@@ -1,0 +1,129 @@
+{
+ "kind": "daily",
+ "date": "2026-12-15",
+ "at": "2026-12-15T19:46:13+08:00",
+ "usd": 1.0,
+ "severity": "注意",
+ "summary": "2026-12-15 起涨预测这一跑是对的：日期对得上、真发了信、数字前后一致、没重训、推送成功。不对劲的有三处。第一，计划任务 16:30 那轮没跑，09:30 到 19:14 日志空着，邮件 19:44:30 才发出。在这之前，18:13 云端已经发了一封「not_run」提醒，比 evening_check 的 cron（20:30）早了 2 小时 17 分，是什么触发的没查到。第二，建特征表时报了「共同起点砍掉 63 个交易日」。第三，材料里 12 份清单没有一份满 20 根，买得到口径的命中率今天没法核。长期调整突破从 12-07 起停用，没有 12-15 的产物，这是对的。",
+ "checked": [
+  "1 run_meta.date / dry / mail_sent / sent_marker（起涨预测；长期调整突破按 STOPPED 核）",
+  "2 n_ok / rejected / n_candidates 对账、n_qualified 对 score_stats_60d、refit_status、drift_note、模型多少天、update_status.short",
+  "3 日志尾：WARNING / 超时 / 接手 / 推送；补查计划任务日志、git log、state/alert",
+  "4 清单 A 板块和连续天数分布、A/B 重叠",
+  "5 真值：truth_recent_lists 和 truth_by",
+  "6 push_status、regime_10d",
+  "7 AI 用量"
+ ],
+ "findings": [
+  {
+   "severity": "注意",
+   "where": "tools/local_flow_breakout.log + 计划任务 DailyReport-Local-Evening",
+   "evidence": "[2026-12-15T09:30:02] exit=0 下一条就是 [2026-12-15T19:14:20] === run_local breakout ===，16:30~19:00 每 30 分钟那几次一次都没敲；claim 提交在 06:15 -0500（=19:15 BJT），邮件 19:44:30 发出，晚了 17:00 约 2h44m",
+   "why": "清单本身没错，最晚 08:30 的期限也没碰到。但 16:30 应该起跑却没有任何触发痕迹，最像是机器那段时间睡着或关着（美东 20:30~06:14）。",
+   "suggestion": "到计划任务历史里看 16:30~19:00 有没有错过的触发，再看看 Evening 任务勾没勾「唤醒计算机运行此任务」"
+  },
+  {
+   "severity": "注意",
+   "where": "state/alert/breakout_2026-12-15.json，提交 819feae（evening-bot）",
+   "evidence": "{\"at\": \"2026-12-15T18:13:14+08:00\", \"last\": \"2026-12-14\", \"why\": \"not_run\"}；evening_check.yml cron \"30 12 * * 1-5\"（20:30 BJT），Worker \"45 12 * * *\"（20:45 BJT）",
+   "why": "提醒是 18:13 BJT 写进去的，那两个已知触发都还没到点，提前了 2h17m 以上。用户 18:13 收到「起涨预测没跑」，19:44 又收到清单。这次看提醒倒是没说错（当时确实没跑），但它是被什么触发的，对不上三层触发表。gh run list 要审批，这次没跑成，来源没核实。",
+   "suggestion": "查 12-15 10:13Z 那次 evening_check 的 event 字段（schedule / workflow_dispatch / repository_dispatch）"
+  },
+  {
+   "severity": "注意",
+   "where": "STEP 2 建特征表（breakout/build.py）",
+   "evidence": "06:23:38 共同起点 2023-04-10 砍掉了 63 个交易日（全期最大 5553 只，起点当天 4998 只）。砍得这么多要核一下是不是该跑 backfill --stage refresh 把起点对齐",
+   "why": "今天清单 A 按 ret20 规则排，也没重训（模型 12-08 训练、7 天），所以今天的结果不受影响。但下次到期重训（约 2027-01-07）会用这张少了 63 个交易日的训练表。",
+   "suggestion": "重训前查一下是哪些票的日线起点晚于 2023-01-03，把起点拖到了 04-10"
+  },
+  {
+   "severity": "注意",
+   "where": "材料 truth_recent_lists / truth_by",
+   "evidence": "12 份清单（11-27~12-15）bars 0~12，final 全是 false，hit_rate_open 全为 null；truth_by.all 47/399=11.8%，不是买得到口径，也没给同期基准；score 分桶只有 97/98/99，可今天清单 A 的 score 全是 100.0",
+   "why": "第 5 项（命中对基准）今天核不了。truth_by 看起来是模型时期的口径，不能拿它当 ret20 规则的成绩。",
+   "suggestion": "材料里补最近几份已经满 20 根的清单（hit_rate_open + base_open_final）"
+  },
+  {
+   "severity": "正常",
+   "where": "out_breakout/run_meta.json / mail_sent.json / state/sent",
+   "evidence": "run_meta.date 2026-12-15 = 目标日，dry false；mail_sent.date 2026-12-15 at 19:44:30，n_a 10 / n_b 5，和 run_meta 一致；sent_marker true；push_status ok 19:44:34",
+   "why": "日期、发信、标记三样都对得上"
+  },
+  {
+   "severity": "正常",
+   "where": "run_meta 计数 / score_stats_60d / refit_status",
+   "evidence": "n_candidates 5383 − rejected 346 = 5037 = n_ok（score_stats 12-15 也是 5037）；n_qualified 为 null，是因为 daily.py:1141 在 RANK_RULE=ret20 时写 None，score_stats 里记的是 25，日志也写「>=97 分 25 只」，落在近 60 天常见的 4~117 之间；short_excluded 0；refit_rejected false，drift_note 为空；模型 fit_date 12-08，7 天；12-08 重训验收新模型 top10 0.257 对旧模型 0.192",
+   "why": "数字口径一致，没有重训，也没到期"
+  },
+  {
+   "severity": "正常",
+   "where": "state/breakout/update_status.json",
+   "evidence": "appended 5541，short 28 只，和 new_codes 28 只完全是同一批；missing 0；merge_check ok，expected 5549 = target_rows 5549，lost 0",
+   "why": "没拉到的全是新股，按设计不算进上限，也不进候选"
+  },
+  {
+   "severity": "正常",
+   "where": "清单 A 构成",
+   "evidence": "板块：main 5（000158 002642 002268 000721 003013）/ star 2 / chinext 2 / bj 1；连续天数 10,8,6,5,5,4,3,2,1,1，≥3 天的 7 只 = n_streak3 7。题材上 6 只是软件 / 网络安全（常山北明 三未信安 电科网安 荣联科技 慧博云通 汉鑫科技）",
+   "why": "板块不集中。题材扎堆是 20 日涨幅规则本身排出来的结果，不是流水线错了"
+  },
+  {
+   "severity": "正常",
+   "where": "清单 B",
+   "evidence": "5 只，其中 000158（连续 10 天）和 301316（连续 5 天）同时在清单 A；A 池 143 只",
+   "why": "B 本来就是从 A 池里挑，同时出现在两份清单不算矛盾，只是这一点要知道"
+  },
+  {
+   "severity": "正常",
+   "where": "日志时间戳",
+   "evidence": "19:23:33 之后接 06:23:36 ~ 06:38:00（训练表 4077293 行，用时 14.4 分钟），19:38:09 又回到北京时间",
+   "why": "build.py 的日志按本机时间打（教训 39 的例外，06:23 美东 = 19:23 北京），不是乱序"
+  },
+  {
+   "severity": "正常",
+   "where": "regime_10d",
+   "evidence": "12-15 上涨占比 0.384，涨停 42 / 跌停 46，成交 13536.9 亿（10 天最低），较 5 日前 −13.2%；10 天里最极端的是 12-04（上涨占比 0.083、中位 −4.33%、跌停 81）；base20 全是 null（不满 20 根，正常）",
+   "why": "当天不算极端"
+  },
+  {
+   "severity": "正常",
+   "where": "长期调整突破 / AI 用量",
+   "evidence": "local_run.STOPPED = {\"pullback\": \"2026-12-07\"}，run_meta 停在 2026-12-07，没有 12-15 的标记；AI 今天 $0 / 0 次，本月 $9.07 / 9 次，警戒线 $10 / $100",
+   "why": "停用后没有产物是对的；用量离警戒线很远"
+  }
+ ],
+ "proposals": [
+  {
+   "type": "code",
+   "title": "告警文件记下是谁触发的",
+   "detail": "tools/evening_check.py 写 state/alert/<线>_<日>.json 的时候，加上 GITHUB_EVENT_NAME 和 GITHUB_RUN_ID 两个字段",
+   "expected_effect": "像 12-15 18:13 这种提前出现的提醒，看一眼文件就知道是 cron、Worker 还是手动派发的",
+   "risk": "低，只是多写两个字段",
+   "how_to_verify": "手动派发一次 evening_check，看告警文件里带没带 event 字段"
+  },
+  {
+   "type": "process",
+   "title": "每日复盘材料补上已经定了的真值",
+   "detail": "truth_recent_lists 除了最近 12 份，再带最近 5 份 final=true 的清单（hit_rate_open、base_open_final、n_open）",
+   "expected_effect": "第 5 项每天都核得了，不会像今天这样 12 份全没满 20 根",
+   "risk": "无",
+   "how_to_verify": "下一次复盘材料里有 final=true 且 hit_rate_open 不是 null 的行"
+  },
+  {
+   "type": "process",
+   "title": "下次重训前把共同起点砍掉 63 天的事核掉",
+   "detail": "在 2027-01-07 左右模型到期之前，列出日线起点晚于 2023-01-03 的票，看为什么起点当天只有 4998 只；需要的话跑 backfill --stage refresh",
+   "expected_effect": "重训用的训练表不白丢 63 个交易日",
+   "risk": "refresh 是全量重拉，要避开 16:30~次日 08:30 的流程窗口",
+   "how_to_verify": "重建特征表的日志里不再出现「砍得这么多要核一下」"
+  },
+  {
+   "type": "process",
+   "title": "核实 Evening 计划任务能不能唤醒机器",
+   "detail": "看 DailyReport-Local-Evening 有没有勾 WakeToRun，以及 12-15 16:30~19:00 那几次是被跳过还是根本没敲到",
+   "expected_effect": "机器在睡的时候也能在 16:30~17:00 出清单，云端不用提前发提醒",
+   "risk": "笔记本被唤醒会耗电",
+   "how_to_verify": "控制台计划任务区块里，最近几次敲门的时间是不是从 16:30 开始连着"
+  }
+ ]
+}

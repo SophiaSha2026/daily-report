@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-15-daily-4",
+ "date": "2026-12-15",
+ "status": "pending",
+ "created": "2026-12-15T19:46:13+08:00",
+ "type": "process",
+ "title": "核实 Evening 计划任务能不能唤醒机器",
+ "detail": "看 DailyReport-Local-Evening 有没有勾 WakeToRun，以及 12-15 16:30~19:00 那几次是被跳过还是根本没敲到",
+ "expected_effect": "机器在睡的时候也能在 16:30~17:00 出清单，云端不用提前发提醒",
+ "risk": "笔记本被唤醒会耗电",
+ "how_to_verify": "控制台计划任务区块里，最近几次敲门的时间是不是从 16:30 开始连着"
+}

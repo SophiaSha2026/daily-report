@@ -1,12 +1,14 @@
 {
  "id": "2026-12-14-daily-3",
  "date": "2026-12-14",
- "status": "pending",
+ "status": "applied",
  "created": "2026-12-14T17:59:56+08:00",
  "type": "process",
  "title": "每日复盘材料补真值基准和缺单日",
  "detail": "生成复盘材料时多带两样：最近一份 final=true 清单的 hit_rate_open 和同期 base_open_final；近 30 个交易日里有 regime 记录、却没有 breakout_*.parquet 的日期",
  "expected_effect": "第 5 项能真正核对；以后再出现像 12-01 那样整天没出清单的情况，第二天复盘就能看到",
  "risk": "只多读几个已有文件，基本没有风险",
- "how_to_verify": "下一次复盘材料里 truth 那一段带 base_open_final，并列出缺单日期"
+ "how_to_verify": "下一次复盘材料里 truth 那一段带 base_open_final，并列出缺单日期",
+ "updated": "2026-12-15T07:08:51+08:00",
+ "note": "流程提案：记录"
 }

@@ -1,12 +1,14 @@
 {
  "id": "2026-12-14-daily-1",
  "date": "2026-12-14",
- "status": "pending",
+ "status": "applied",
  "created": "2026-12-14T17:59:56+08:00",
  "type": "process",
  "title": "按 UTC 重新注册起涨预测计划任务，核对所有任务的 StartBoundary",
  "detail": "本机导出 DailyReport-Local-Evening 的 XML，看 StartBoundary 带不带 Z 或 +00:00。不带的话按 setup_tasks.ps1 -Only Evening 重新注册，并核对注册出来的触发器确实是 UTC 锚定。Model4、Model5、Lu23、Events、Sync 一起查，免得明年 3 月美东切回夏令时又整体偏 1 小时",
  "expected_effect": "起涨预测恢复北京 16:30 第一次敲门，第一次失败后的重试余量多 1 小时",
  "risk": "重新注册那一刻正好有任务在跑的话，可能打断它，要避开北京 16:00 到 18:30 再做",
- "how_to_verify": "下一个交易日看 tools/local_flow_breakout.log 有没有「[日期T16:30:0x] === run_local breakout ===」"
+ "how_to_verify": "下一个交易日看 tools/local_flow_breakout.log 有没有「[日期T16:30:0x] === run_local breakout ===」",
+ "updated": "2026-12-15T07:08:55+08:00",
+ "note": "流程提案：记录"
 }

@@ -1,12 +1,14 @@
 {
  "id": "2026-12-14-daily-2",
  "date": "2026-12-14",
- "status": "pending",
+ "status": "applied",
  "created": "2026-12-14T17:59:56+08:00",
  "type": "code",
  "title": "控制台计划任务健康检查加一项「首次敲门时刻」",
  "detail": "在 src/gui/status.py 的 tasks_panel 健康判断里，读每个任务当天最近几次敲门，或者 NextRunTime 换算成北京时间，和 local_run.FLOWS 第五项（自动开跑时刻）比；晚 15 分钟以上就标红。selftest_gui 加一条用例钉住",
  "expected_effect": "这次 6 周没人发现的 1 小时偏移，以后当天就能在控制台上看到",
  "risk": "计划任务读的是本机时区，换算错了会误报；离线自测要用假的计划任务数据",
- "how_to_verify": "把 Evening 临时注册成 09:30Z，控制台应当标红；改回来后恢复正常"
+ "how_to_verify": "把 Evening 临时注册成 09:30Z，控制台应当标红；改回来后恢复正常",
+ "updated": "2026-12-15T07:08:58+08:00",
+ "note": "代码提案不自动改代码；已记入 docs/breakout_log.md 待办"
 }

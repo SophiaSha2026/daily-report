@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-14",
+  "date": "2026-12-15",
   "requested": 5581,
-  "appended": 5545,
+  "appended": 5541,
   "stale": 4,
   "newcodes": 28,
   "new_codes": [
@@ -34,11 +34,11 @@
     "920309",
     "920319"
   ],
-  "refetch": 12,
-  "refetch_only": 4,
+  "refetch": 16,
+  "refetch_only": 8,
   "missing": 0,
   "missing_codes": [],
-  "prev_n": 5550,
+  "prev_n": 5549,
   "covered": 5549,
   "closed": true,
   "short": [
