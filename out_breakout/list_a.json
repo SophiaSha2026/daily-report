@@ -1,92 +1,92 @@
 [
   {
-    "code":"000158",
-    "name":"常山北明",
-    "score":100.0,
-    "ret20":1.0053097345,
-    "streak":10,
-    "close":22.66,
-    "board":"main"
-  },
-  {
     "code":"688489",
     "name":"三未信安",
     "score":100.0,
-    "ret20":0.8004535147,
-    "streak":8,
-    "close":39.7,
+    "ret20":0.9821510297,
+    "streak":9,
+    "close":43.31,
     "board":"star"
-  },
-  {
-    "code":"688820",
-    "name":"盛合晶微",
-    "score":100.0,
-    "ret20":0.7194317038,
-    "streak":6,
-    "close":153.7,
-    "board":"star"
-  },
-  {
-    "code":"002642",
-    "name":"荣联科技",
-    "score":100.0,
-    "ret20":0.8848484848,
-    "streak":5,
-    "close":12.44,
-    "board":"main"
   },
   {
     "code":"301316",
     "name":"慧博云通",
     "score":100.0,
-    "ret20":0.7790769231,
-    "streak":5,
-    "close":57.82,
+    "ret20":0.9066624764,
+    "streak":6,
+    "close":60.67,
     "board":"chinext"
   },
   {
     "code":"920092",
     "name":"汉鑫科技",
     "score":100.0,
-    "ret20":0.6603773585,
-    "streak":4,
-    "close":35.2,
+    "ret20":0.7488986784,
+    "streak":5,
+    "close":39.7,
     "board":"bj"
   },
   {
     "code":"002268",
     "name":"电科网安",
     "score":100.0,
-    "ret20":0.7978395062,
-    "streak":3,
-    "close":23.3,
+    "ret20":0.8578161822,
+    "streak":4,
+    "close":23.65,
     "board":"main"
   },
   {
-    "code":"000721",
-    "name":"西安饮食",
+    "code":"003013",
+    "name":"地铁设计",
     "score":100.0,
-    "ret20":0.7279029463,
+    "ret20":0.759012016,
     "streak":2,
-    "close":9.97,
+    "close":26.35,
     "board":"main"
   },
   {
     "code":"300984",
     "name":"金沃股份",
     "score":100.0,
-    "ret20":0.6645341863,
-    "streak":1,
-    "close":41.63,
+    "ret20":0.6994669947,
+    "streak":2,
+    "close":41.45,
     "board":"chinext"
   },
   {
-    "code":"003013",
-    "name":"地铁设计",
+    "code":"002086",
+    "name":"东方海洋",
     "score":100.0,
-    "ret20":0.6209624258,
+    "ret20":0.8713136729,
     "streak":1,
-    "close":24.59,
+    "close":6.98,
+    "board":"main"
+  },
+  {
+    "code":"301252",
+    "name":"同星科技",
+    "score":100.0,
+    "ret20":0.7009345794,
+    "streak":1,
+    "close":56.42,
+    "board":"chinext"
+  },
+  {
+    "code":"301287",
+    "name":"康力源",
+    "score":100.0,
+    "ret20":0.6882152799,
+    "streak":1,
+    "close":54.58,
+    "board":"chinext"
+  },
+  {
+    "code":"603926",
+    "name":"铁流股份",
+    "score":100.0,
+    "ret20":0.6866666667,
+    "streak":1,
+    "close":25.3,
     "board":"main"
   }
 ]
