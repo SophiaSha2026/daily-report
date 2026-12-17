@@ -1,0 +1,11 @@
+{
+ "id": "2026-12-17-daily-1",
+ "date": "2026-12-17",
+ "status": "pending",
+ "created": "2026-12-17T17:59:16+08:00",
+ "type": "code",
+ "title": "规则排序时 run_meta 也写 n_qualified",
+ "detail": "src/breakout/daily.py 在 rule=ret20 分支落 run_meta 时，把 select_shadow 算出来的 >=SCORE_MIN 只数写进 n_qualified，和 score_stats.jsonl 用同一个变量。selftest_breakout 加一条断言：两处取值相等。",
+ "expected_effect": "run_meta 和 score_stats 的 n_qualified 一致，下游读 run_meta 的地方不再拿到 null",
+ "risk": "只改落盘字段，清单不变；要确认没有消费方拿 null 当「规则模式」的判据"
+}

@@ -1,0 +1,11 @@
+{
+ "id": "2026-12-17-daily-3",
+ "date": "2026-12-17",
+ "status": "pending",
+ "created": "2026-12-17T17:59:16+08:00",
+ "type": "process",
+ "title": "共同起点砍天数进监控",
+ "detail": "把 build.py 日志里的「共同起点砍掉 N 个交易日」写进一个状态字段（比如 update_status 或 score_stats），控制台学习卡在 N 超过阈值时显示提示，由人决定要不要跑 backfill --stage refresh。",
+ "expected_effect": "重训前就能看到训练窗口被截短，不用等人去翻日志",
+ "risk": "build.py 的源码进模型指纹（教训 39），不能动 build.py，只能在调用方解析它的输出或另算"
+}

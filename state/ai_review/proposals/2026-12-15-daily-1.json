@@ -1,12 +1,14 @@
 {
  "id": "2026-12-15-daily-1",
  "date": "2026-12-15",
- "status": "pending",
+ "status": "applied",
  "created": "2026-12-15T19:46:13+08:00",
  "type": "code",
  "title": "告警文件记下是谁触发的",
  "detail": "tools/evening_check.py 写 state/alert/<线>_<日>.json 的时候，加上 GITHUB_EVENT_NAME 和 GITHUB_RUN_ID 两个字段",
  "expected_effect": "像 12-15 18:13 这种提前出现的提醒，看一眼文件就知道是 cron、Worker 还是手动派发的",
  "risk": "低，只是多写两个字段",
- "how_to_verify": "手动派发一次 evening_check，看告警文件里带没带 event 字段"
+ "how_to_verify": "手动派发一次 evening_check，看告警文件里带没带 event 字段",
+ "updated": "2026-12-17T08:33:43+08:00",
+ "note": "代码提案不自动改代码；已记入 docs/breakout_log.md 待办"
 }

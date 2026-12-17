@@ -1,0 +1,119 @@
+{
+ "kind": "daily",
+ "date": "2026-12-17",
+ "at": "2026-12-17T17:59:16+08:00",
+ "usd": 0.802,
+ "severity": "注意",
+ "summary": "2026-12-17 起涨预测正常出单发信：run_meta.date=目标日，dry=false，17:58:15 发信，sent 标记已写，17:58:19 推送成功。没发现会让清单出错的问题。长期调整突破已停用，停在 2026-12-07，属于预期。有四处「注意」：run_meta.n_qualified 为 null，但 score_stats 记的是 20；第 5 项真值没法核，材料里 12 份清单都还没定，也给不出同期基准；特征表的共同起点砍掉了 69 个交易日，日志自己提示要核；清单 B 里的慧博云通同时也在清单 A。",
+ "checked": [
+  "1 起涨预测 run_meta.date=2026-12-17=目标日，dry=false，mail_sent.date=2026-12-17 at 17:58:15，sent_marker=true",
+  "1 长期调整突破 run_meta.date=2026-12-07，sent_marker=false：2026-12-07 已停用（local_run.STOPPED），属于预期",
+  "2 n_ok=5029，rejected=348，n_candidates=5377（5029+348=5377，对得上），short_excluded=0",
+  "2 n_qualified：run_meta 为 null，score_stats 为 20，日志写「>=97 分 20 只」",
+  "2 refit_rejected=false，drift_note 为空，drift_baseline_days=39",
+  "2 model.fit_date=2026-12-08，距今 9 天，没超过 30 天",
+  "2 update_status：short 25 只，全是新股（都在 new_codes 里），missing=0，merge_check ok，lost=0，closed=true",
+  "3 日志尾：股东人数 20260930 第 1 次失败后重试成功，14/14 期没有失败；没有 ERROR、超时或接手；共同起点砍 69 个交易日的提示",
+  "3 产物日期：日线 2026-12-17 5551 行，前一日 5550 行，覆盖 99.8%",
+  "4 清单 A 板块：main 6 / chinext 2 / star 1 / bj 1；连续天数 10,7,6,5,2,2,2,1,1,1，n_streak3=4，对得上",
+  "5 truth_recent_lists 12 份全部 final=false（bars 0~11），hit_rate_open 都是 null",
+  "6 push_status ok，at 17:58:19",
+  "6 regime_10d：12-17 adv_share 0.489，涨停 50 / 跌停 22，成交 13543 亿（10 天最低）；12-04 是极端日，不是今天",
+  "7 AI 用量：当日 0 美元，当月 10.86 / 100 美元，warn=false"
+ ],
+ "findings": [
+  {
+   "severity": "注意",
+   "where": "out_breakout/run_meta.json 的 n_qualified 字段，对照 state/breakout/score_stats.jsonl",
+   "evidence": "run_meta: \"n_qualified\": null；score_stats 2026-12-17: \"n_qualified\": 20；日志: \"模型影子清单 10 只（>=97 分 20 只）\"",
+   "why": "同一天的同一个量在两个产物里一个有值一个空，读 run_meta 的地方会拿不到够格数。清单走 ret20 规则排序，这个数不影响当天清单。",
+   "suggestion": "规则排序时也把影子清单的够格数写进 run_meta.n_qualified"
+  },
+  {
+   "severity": "注意",
+   "where": "每日复盘材料 truth_recent_lists（breakout/truth.py 产物）",
+   "evidence": "12 份清单 2026-12-02~12-17 全部 final=false，bars 11~0，hit_rate_open / base_open_final 都是 null；truth_by.all 399 只命中 11.8%，但没给同期基准，也没标是不是买得到口径",
+   "why": "第 5 项「已定清单的命中对同期基准」这次没法核。材料只截了最近 12 份，而最近一份已定的清单是 20 根以前，没截进来。",
+   "suggestion": "材料里另带最近 5 份 final=true 的清单，附 hit_rate_open 和 base_open_final"
+  },
+  {
+   "severity": "注意",
+   "where": "STEP 2 建特征表（breakout/build.py 日志）",
+   "evidence": "\"共同起点 2023-04-18 砍掉了 69 个交易日（全期最大 5556 只，起点当天 5008 只）。砍得这么多要核一下是不是该跑 backfill --stage refresh 把起点对齐\"",
+   "why": "日志自己报的提示。今天打分用的是已有模型（2026-12-08 训练），清单不受影响；但下次重训的训练窗口会因此短 69 个交易日。",
+   "suggestion": "查一下 2023-01~04 只有部分股票有数据的原因，再决定要不要跑 refresh"
+  },
+  {
+   "severity": "注意",
+   "where": "out_breakout list_a / list_b",
+   "evidence": "301316 慧博云通同时在清单 A（streak 7，ret20 106.1%）和清单 B（days 8，streak 7，drop -10.0%）",
+   "why": "清单 A 是冲高密度清单，清单 B 是可能见顶，同一只票同时进两份，读邮件的人会看到相反的提示。B 是从 A 池（141 只）里选的，所以这可能是设计如此，但需要确认。",
+   "suggestion": "确认 A/B 允许重叠是不是有意的；是的话，在邮件里给这只票标一下「同在 A」"
+  },
+  {
+   "severity": "正常",
+   "where": "STEP 2 股东人数（东财 datacenter-web）",
+   "evidence": "\"17:38:55 股东人数 20260930 第 1 次失败: HTTPSConnectionPool(host='datacenter-web.eastmoney.com'...\" -> \"17:39:20 股东人数完成：73617 行，14/14 期（失败 无）\"",
+   "why": "重试一次就成功了，数据完整。"
+  },
+  {
+   "severity": "正常",
+   "where": "update_status.json",
+   "evidence": "short 25 只全部在 new_codes 里（001246…920319），missing=0，refetch 15，merge_check expected 5551 = target_rows 5551，lost 0",
+   "why": "没补齐的 25 只全是整段重拉不够 60 根的新股，不算进上限，short_excluded=0。"
+  },
+  {
+   "severity": "正常",
+   "where": "清单 A 板块和连续天数",
+   "evidence": "main 6（002268/002086/603926/603009/603080/603232）、chinext 2、star 1、bj 1；streak 10/7/6/5/2/2/2/1/1/1",
+   "why": "板块不集中。题材上 688489 三未信安、002268 电科网安、603232 格尔软件三只同属密码 / 网安方向，占 3/10，没到集中的程度。"
+  },
+  {
+   "severity": "正常",
+   "where": "score_stats_60d 对照",
+   "evidence": "12-17 n_qualified 20，top10_p_mean 0.374；12-08 以后的区间是 25~117，均值约 0.32~0.40；n_ok 5029，近 2 周在 5024~5045",
+   "why": "在分布中段，没有漂移。注意 n_ok 的口径在 10-19 换过（42 -> 4777），60 天的序列前后不可比。"
+  },
+  {
+   "severity": "正常",
+   "where": "STEP 4 面板 + 邮件耗时",
+   "evidence": "17:54:30 进 STEP 4，17:58:14 写面板，17:58:15 发信，17:58:19 推送",
+   "why": "STEP 4 用了 3 分 44 秒，比打分步（1.5 分钟）长，但已经发出去了，产物日期也对。"
+  },
+  {
+   "severity": "正常",
+   "where": "regime_daily.jsonl 近 10 日",
+   "evidence": "12-17 ret_median 0.0%，adv_share 0.489，跌停 22；turnover_chg5 -0.189；base20 全部 null（近 20 根没定）",
+   "why": "今天没有极端值。12-04 那天（adv_share 0.083，跌停 81）是近 10 天的极端日，已经过去了。"
+  },
+  {
+   "severity": "正常",
+   "where": "长期调整突破",
+   "evidence": "run_meta.date 2026-12-07，日志里最后一次运行是 2026-12-08 05:49，exit=0",
+   "why": "2026-12-07 已停用，12-17 没有运行、没有 sent 标记，都是预期。"
+  }
+ ],
+ "proposals": [
+  {
+   "type": "code",
+   "title": "规则排序时 run_meta 也写 n_qualified",
+   "detail": "src/breakout/daily.py 在 rule=ret20 分支落 run_meta 时，把 select_shadow 算出来的 >=SCORE_MIN 只数写进 n_qualified，和 score_stats.jsonl 用同一个变量。selftest_breakout 加一条断言：两处取值相等。",
+   "expected_effect": "run_meta 和 score_stats 的 n_qualified 一致，下游读 run_meta 的地方不再拿到 null",
+   "risk": "只改落盘字段，清单不变；要确认没有消费方拿 null 当「规则模式」的判据"
+  },
+  {
+   "type": "process",
+   "title": "复盘材料补上已定清单的真值",
+   "detail": "生成复盘材料时，truth_recent_lists 除了最近 12 份，再带最近 5 份 final=true 的清单，附 hit_rate_open、base_open_final；truth_by 标明是收盘口径还是买得到口径。",
+   "expected_effect": "第 5 项每天都能实际核对，不会因为窗口里全是没定的清单而跳过",
+   "risk": "材料变长一点，没有生产风险"
+  },
+  {
+   "type": "process",
+   "title": "共同起点砍天数进监控",
+   "detail": "把 build.py 日志里的「共同起点砍掉 N 个交易日」写进一个状态字段（比如 update_status 或 score_stats），控制台学习卡在 N 超过阈值时显示提示，由人决定要不要跑 backfill --stage refresh。",
+   "expected_effect": "重训前就能看到训练窗口被截短，不用等人去翻日志",
+   "risk": "build.py 的源码进模型指纹（教训 39），不能动 build.py，只能在调用方解析它的输出或另算"
+  }
+ ]
+}

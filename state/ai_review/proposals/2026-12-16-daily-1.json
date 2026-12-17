@@ -1,11 +1,13 @@
 {
  "id": "2026-12-16-daily-1",
  "date": "2026-12-16",
- "status": "pending",
+ "status": "applied",
  "created": "2026-12-16T17:57:53+08:00",
  "type": "process",
  "title": "共同起点提示进监控",
  "detail": "每日复盘材料里加一项：build 日志的「共同起点砍掉 N 个交易日」，N 超过 20 时在控制台学习卡片上提示，由人决定要不要跑 backfill --stage refresh",
  "expected_effect": "下次月度重训前就知道训练窗口少了 66 天，不用等它影响模型",
- "risk": "只加了一个展示项，不改流程"
+ "risk": "只加了一个展示项，不改流程",
+ "updated": "2026-12-17T08:34:12+08:00",
+ "note": "流程提案：记录"
 }

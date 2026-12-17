@@ -1,11 +1,13 @@
 {
  "id": "2026-12-16-daily-3",
  "date": "2026-12-16",
- "status": "pending",
+ "status": "applied",
  "created": "2026-12-16T17:57:53+08:00",
  "type": "code",
  "title": "STEP 4 补进度日志",
  "detail": "在 local_run.flow_breakout 第 4 步面板生成前后各打一行带时间的日志（export 前、AI 复盘前后），看 17:53~17:57 这 3.7 分钟花在哪",
  "expected_effect": "STEP 4 变慢时能直接定位是哪一步",
- "risk": "只改日志，不碰清单逻辑"
+ "risk": "只改日志，不碰清单逻辑",
+ "updated": "2026-12-17T08:34:22+08:00",
+ "note": "代码提案不自动改代码；已记入 docs/breakout_log.md 待办"
 }

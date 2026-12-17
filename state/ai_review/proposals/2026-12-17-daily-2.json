@@ -1,0 +1,11 @@
+{
+ "id": "2026-12-17-daily-2",
+ "date": "2026-12-17",
+ "status": "pending",
+ "created": "2026-12-17T17:59:16+08:00",
+ "type": "process",
+ "title": "复盘材料补上已定清单的真值",
+ "detail": "生成复盘材料时，truth_recent_lists 除了最近 12 份，再带最近 5 份 final=true 的清单，附 hit_rate_open、base_open_final；truth_by 标明是收盘口径还是买得到口径。",
+ "expected_effect": "第 5 项每天都能实际核对，不会因为窗口里全是没定的清单而跳过",
+ "risk": "材料变长一点，没有生产风险"
+}

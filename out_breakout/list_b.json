@@ -1,57 +1,24 @@
 [
   {
-    "code":"002164",
-    "name":"宁波东力",
-    "best":100.0,
-    "days":3,
-    "streak":2,
-    "close":25.3,
-    "rise":66.2,
-    "drop":-8.3,
-    "first":"2026-10-22"
-  },
-  {
-    "code":"002685",
-    "name":"华东重机",
-    "best":100.0,
-    "days":3,
-    "streak":3,
-    "close":8.33,
-    "rise":39.1,
-    "drop":-19.0,
-    "first":"2026-11-20"
-  },
-  {
     "code":"301391",
     "name":"卡莱特",
     "best":100.0,
     "days":11,
     "streak":9,
-    "close":72.86,
+    "close":73.95,
     "rise":23.5,
-    "drop":-14.2,
+    "drop":-13.0,
     "first":"2026-11-27"
-  },
-  {
-    "code":"000158",
-    "name":"常山北明",
-    "best":100.0,
-    "days":10,
-    "streak":10,
-    "close":20.39,
-    "rise":24.9,
-    "drop":-19.7,
-    "first":"2026-12-02"
   },
   {
     "code":"301316",
     "name":"慧博云通",
     "best":100.0,
-    "days":7,
-    "streak":6,
-    "close":60.67,
+    "days":8,
+    "streak":7,
+    "close":59.59,
     "rise":24.7,
-    "drop":-8.4,
+    "drop":-10.0,
     "first":"2026-12-03"
   }
 ]

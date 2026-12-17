@@ -1,12 +1,14 @@
 {
  "id": "2026-12-15-daily-2",
  "date": "2026-12-15",
- "status": "pending",
+ "status": "applied",
  "created": "2026-12-15T19:46:13+08:00",
  "type": "process",
  "title": "每日复盘材料补上已经定了的真值",
  "detail": "truth_recent_lists 除了最近 12 份，再带最近 5 份 final=true 的清单（hit_rate_open、base_open_final、n_open）",
  "expected_effect": "第 5 项每天都核得了，不会像今天这样 12 份全没满 20 根",
  "risk": "无",
- "how_to_verify": "下一次复盘材料里有 final=true 且 hit_rate_open 不是 null 的行"
+ "how_to_verify": "下一次复盘材料里有 final=true 且 hit_rate_open 不是 null 的行",
+ "updated": "2026-12-17T08:34:04+08:00",
+ "note": "流程提案：记录"
 }

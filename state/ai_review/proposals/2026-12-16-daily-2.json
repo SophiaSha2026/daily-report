@@ -1,11 +1,13 @@
 {
  "id": "2026-12-16-daily-2",
  "date": "2026-12-16",
- "status": "pending",
+ "status": "applied",
  "created": "2026-12-16T17:57:53+08:00",
  "type": "process",
  "title": "新股连续拉不到要记天数",
  "detail": "update_status 的 short 里，每只新股记上第一次出现的日期；连续超过 10 个交易日还在 short 的单独列出来",
  "expected_effect": "分清楚新股是在正常攒满 60 根，还是新浪长期拉不到",
- "risk": "低，只多记一个字段"
+ "risk": "低，只多记一个字段",
+ "updated": "2026-12-17T08:34:18+08:00",
+ "note": "流程提案：记录"
 }
