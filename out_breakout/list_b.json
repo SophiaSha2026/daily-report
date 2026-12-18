@@ -1,24 +1,57 @@
 [
   {
+    "code":"301529",
+    "name":"福赛科技",
+    "best":97.0,
+    "days":1,
+    "streak":1,
+    "close":186.3,
+    "rise":47.7,
+    "drop":-8.5,
+    "first":"2026-09-21"
+  },
+  {
+    "code":"002164",
+    "name":"宁波东力",
+    "best":100.0,
+    "days":3,
+    "streak":2,
+    "close":24.01,
+    "rise":66.2,
+    "drop":-13.0,
+    "first":"2026-10-22"
+  },
+  {
+    "code":"002086",
+    "name":"东方海洋",
+    "best":100.0,
+    "days":12,
+    "streak":5,
+    "close":6.2,
+    "rise":104.1,
+    "drop":-11.2,
+    "first":"2026-11-03"
+  },
+  {
     "code":"301391",
     "name":"卡莱特",
     "best":100.0,
     "days":11,
     "streak":9,
-    "close":73.95,
+    "close":68.99,
     "rise":23.5,
-    "drop":-13.0,
+    "drop":-18.8,
     "first":"2026-11-27"
   },
   {
     "code":"301316",
     "name":"慧博云通",
     "best":100.0,
-    "days":8,
-    "streak":7,
-    "close":59.59,
+    "days":9,
+    "streak":8,
+    "close":57.43,
     "rise":24.7,
-    "drop":-10.0,
+    "drop":-13.2,
     "first":"2026-12-03"
   }
 ]

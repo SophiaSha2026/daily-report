@@ -1,0 +1,112 @@
+{
+ "kind": "daily",
+ "date": "2026-12-18",
+ "at": "2026-12-18T17:59:21+08:00",
+ "usd": 0.908,
+ "severity": "注意",
+ "summary": "2026-12-18 起涨预测正常发出：run_meta.date = 目标日 2026-12-18，dry=false，邮件 17:58:10 发出（A 10 只 / B 5 只），sent 标记在，17:58:13 推送成功。日线覆盖 5551/5551，merge_check 没丢行。short 的 26 只全是新股，没触发剔除（short_excluded=0）。模型 12-08 训练，到今天 10 天，没触发重训也不该重训。refit_rejected=false，drift_note 为空。模型 ≥97 分 33 只，在近 60 天的常见区间里。长期调整突破已在 local_run.STOPPED（2026-12-07 起）里停用，没出 12-18 的产物是预期的，不算漏发。当天没有「严重」问题。判「注意」的几处：股东人数 20260630 那期第 1 次请求被重置，重试后成功；日志提示共同起点砍掉 69 个交易日，需要核一下；材料里 12 份近期清单都还不满 20 根 K 线，没法拿买得到口径（hit_rate_open）和基准比；成交额 5 日降 21.4%；复盘材料没覆盖选股模型5 / 8 当天的发信状态。",
+ "checked": [
+  "1 起涨预测 run_meta.date=2026-12-18=目标日，dry=false，mail_sent.date=2026-12-18 at 17:58:10，sent_marker=true",
+  "1 长期调整突破 run_meta 停在 2026-12-07，sent_marker=false；local_run.py:1181 STOPPED={\"pullback\": \"2026-12-07\"}，已停用，属于预期",
+  "2 n_candidates 5375 - rejected 352 = n_ok 5023，和 score_stats 12-18 的 n_ok=5023 一致；近 10 天 n_ok 在 5023~5045",
+  "2 run_meta.n_qualified=null 是 ret20 规则下的设计（daily.py:1141），score_stats 记的模型 ≥97 分是 33 只，和日志「>=97 分 33 只」一致",
+  "2 refit_rejected=false，drift_note 为空；model.fit_date=2026-12-08，到今天 10 天，没超过 30 天；refit_status 是 12-08 验收通过（top10 0.257 对旧模型 0.192）",
+  "2 update_status：short 26 只全是新股，和 new_codes 逐只一样；missing=0；merge_check lost=0；short_excluded=0",
+  "3 日志尾：一次 ConnectionResetError，重试后成功；「共同起点砍掉 69 个交易日」提示；没有超时、接手、推送失败；04:xx 时间戳是 build.py 用本机时间的已知例外",
+  "4 清单 A 板块：主板 5、科创 2、创业板 2、北交所 1，不集中；连续天数 11/8/7/6/3/3/2/1/1/1，n_streak3=6 对得上",
+  "4 301316 慧博云通同时在清单 A（streak 8）和清单 B（days 9，drop -13.2%）",
+  "5 truth_recent_lists 12-03~12-18 全部 final=false（bars 0~11 < 20），hit_rate_open 都是 null，基准也是 null；全期汇总 409 只命中 51 只，12.5%",
+  "6 push_status ok，2026-12-18T17:58:13；regime_10d 里 12-08 adv_share 0.938、涨停 113 是 10 天里的极值，今天 adv 0.293、中位 -0.652%；成交额 13495.5 亿，turnover_chg5 -21.4%",
+  "7 AI 用量：今天 0 美元 / 0 次，本月 11.66 / 100 美元，warn=false"
+ ],
+ "findings": [
+  {
+   "severity": "正常",
+   "where": "out_breakout/run_meta.json + mail_sent.json + state/sent + push_status",
+   "evidence": "run_meta.date 2026-12-18, dry false；mail_sent at 2026-12-18T17:58:10；sent_marker true；push_status ok「sent: breakout 2026-12-18 [local]」17:58:13",
+   "why": "目标日、试跑标记、发信、推送四项都对得上，当天清单发出且口径一致"
+  },
+  {
+   "severity": "正常",
+   "where": "长期调整突破 out_pullback/run_meta.json",
+   "evidence": "run_meta.date 2026-12-07，sent_marker false；src/local_run.py:1181 STOPPED = {\"pullback\": \"2026-12-07\"}",
+   "why": "这条线 2026-12-07 起停用，没有 12-18 产物是预期的，不算漏发",
+   "suggestion": "复盘模板里不要再把它当成要核的线（见 process 提案）"
+  },
+  {
+   "severity": "注意",
+   "where": "日志 STEP 2 股东人数拉取（东财 gdhs）",
+   "evidence": "17:37:01 股东人数 20260630 第 1 次失败: ('Connection aborted.', ConnectionResetError(10054 ...；17:37:42 重试后 5415 行；17:38:14「14/14 期（失败 无）」",
+   "why": "重试兜住了，当天数据完整；东财按路径被限流的情况还在发生（硬约束 5）"
+  },
+  {
+   "severity": "注意",
+   "where": "日志 STEP 2 建训练表（breakout/build.py）",
+   "evidence": "04:38:18 共同起点 2023-04-18 砍掉了 69 个交易日（全期最大 5556 只，起点当天 5008 只）。砍得这么多要核一下是不是该跑 backfill --stage refresh",
+   "why": "不影响今天的 ret20 清单，但训练表起点往后推了 69 天，下次重训的样本会变少",
+   "suggestion": "查近几天日志，看这行提示是每天都有还是新出现的；如果是新出现的，查一下 2023 年初哪批票的覆盖缩水了"
+  },
+  {
+   "severity": "注意",
+   "where": "日线补数据 update_status.short",
+   "evidence": "short 26 只，全部在 new_codes 里（001246…920319），整段重拉没拉到目标日；12-07 是 19 只新股、共 21 只",
+   "why": "新股不计入 50 只上限，short_excluded=0，清单没受影响；但这 26 只每天都会整段重拉一遍，又都不在今天的候选里"
+  },
+  {
+   "severity": "注意",
+   "where": "清单 A / 清单 B",
+   "evidence": "301316 慧博云通：清单 A streak 8、ret20 1.179；清单 B best 100、days 9、drop -13.2%",
+   "why": "同一只票当天同时在「冲高密度」和「可能见顶」两份清单里，读邮件的人可能会困惑；清单 B 从 A 池（132 只）选，重叠可能是设计如此，没核到代码"
+  },
+  {
+   "severity": "注意",
+   "where": "truth_recent_lists（复盘材料）",
+   "evidence": "12-03~12-18 共 12 份，bars 11~0，全部 final=false，hit_rate_open / base_open_final 全是 null",
+   "why": "第 5 项「已定清单命中 vs 同期基准」在材料里没法核；全期汇总 truth_by.all 409 只命中 51 只、12.5%，也不是买得到口径，还没有基准"
+  },
+  {
+   "severity": "注意",
+   "where": "regime_10d",
+   "evidence": "成交额 15803.8 亿（12-07）降到 13495.5 亿（12-18），turnover_chg5 -21.4%；12-18 adv_share 0.293、ret_median -0.652%；base20 10 天全是 null",
+   "why": "缩量下跌但不极端；base20 全空是因为 20 根还没走完"
+  },
+  {
+   "severity": "正常",
+   "where": "score_stats_60d / drift",
+   "evidence": "12-18 n_qualified 33；近 10 天 20~117；60 天里 11-20 / 11-27 / 11-30 出现过 630 / 925 / 1791 的高值",
+   "why": "当天在常见区间里，drift_note 为空是对的"
+  },
+  {
+   "severity": "正常",
+   "where": "state/ai_usage",
+   "evidence": "today_usd 0, month_usd 11.66 / warn_month 100, warn false",
+   "why": "没超警戒线；today_n=0 可能是因为材料取于 17:58:14，每日 AI 复盘还没跑"
+  }
+ ],
+ "proposals": [
+  {
+   "type": "process",
+   "title": "复盘材料的真值窗口改成「最近已定的清单」",
+   "detail": "现在 truth_recent_lists 只给最近 12 份，全都不满 20 根。改成另外附最近 10 份 final=true 的清单（大约 11-04~11-18 那批）的 hit_rate_open 和 base_open_final，第 5 项才核得了。",
+   "expected_effect": "每日复盘能直接比买得到口径的命中和同期基准",
+   "risk": "只是多带几行材料，不影响流水线",
+   "how_to_verify": "下一次复盘材料里 truth 至少有 1 行 final=true，且 hit_rate_open 不是 null"
+  },
+  {
+   "type": "process",
+   "title": "复盘材料去掉已停用的长期调整突破，补上选股模型5 / 8 / 4",
+   "detail": "按 local_run.STOPPED 跳过 pullback；另外附 state/model5、model8、model4 当天的 sent_<日>.json 和 alert_<日>.json 是否存在，以及存档 csv 的日期。这三条线 17:58 / 18:00 / 18:30 发信，复盘时间要排到 18:35 之后。",
+   "expected_effect": "第 1 项覆盖到实际在发信的每一条线，不再把停用的线判成缺标记",
+   "risk": "复盘时间往后挪，结果出来得晚一点",
+   "how_to_verify": "下一次材料里有 model5 / model8 / model4 的 sent 标记字段，没有 pullback 段"
+  },
+  {
+   "type": "process",
+   "title": "盯一下「共同起点砍掉 N 个交易日」这行提示",
+   "detail": "在 local_run 的日志检查或控制台状态里，把 build.py 打出来的被砍天数记下来；比前一天多了就标黄。",
+   "expected_effect": "训练表起点悄悄后移能当天被发现，不用等重训时才看到样本变少",
+   "risk": "低，只做提示",
+   "how_to_verify": "连续几天的状态里能看到砍掉的天数，今天是 69"
+  }
+ ]
+}
