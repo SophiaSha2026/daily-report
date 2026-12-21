@@ -3,90 +3,90 @@
     "code":"688489",
     "name":"三未信安",
     "score":100.0,
-    "ret20":1.3157370518,
-    "streak":11,
-    "close":46.5,
+    "ret20":1.7166504382,
+    "streak":12,
+    "close":55.8,
     "board":"star"
   },
   {
     "code":"301316",
     "name":"慧博云通",
     "score":100.0,
-    "ret20":1.1786798179,
-    "streak":8,
-    "close":57.43,
+    "ret20":1.082717873,
+    "streak":9,
+    "close":56.4,
     "board":"chinext"
-  },
-  {
-    "code":"920092",
-    "name":"汉鑫科技",
-    "score":100.0,
-    "ret20":0.9098143236,
-    "streak":7,
-    "close":36.0,
-    "board":"bj"
   },
   {
     "code":"002268",
     "name":"电科网安",
     "score":100.0,
-    "ret20":1.3404074703,
-    "streak":6,
-    "close":27.57,
+    "ret20":1.4936921783,
+    "streak":7,
+    "close":29.65,
     "board":"main"
-  },
-  {
-    "code":"301252",
-    "name":"同星科技",
-    "score":100.0,
-    "ret20":1.1542372881,
-    "streak":3,
-    "close":63.55,
-    "board":"chinext"
   },
   {
     "code":"603926",
     "name":"铁流股份",
     "score":100.0,
-    "ret20":0.8318518519,
-    "streak":3,
-    "close":24.73,
+    "ret20":0.8316498316,
+    "streak":4,
+    "close":27.2,
     "board":"main"
   },
   {
     "code":"603080",
     "name":"新疆火炬",
     "score":100.0,
-    "ret20":0.9233226837,
-    "streak":2,
-    "close":30.1,
+    "ret20":1.0501547988,
+    "streak":3,
+    "close":33.11,
     "board":"main"
   },
   {
     "code":"002467",
     "name":"二六三",
     "score":100.0,
-    "ret20":0.9820512821,
-    "streak":1,
-    "close":7.73,
+    "ret20":1.0941475827,
+    "streak":2,
+    "close":8.23,
     "board":"main"
   },
   {
     "code":"000721",
     "name":"西安饮食",
     "score":100.0,
-    "ret20":0.9791271347,
-    "streak":1,
-    "close":10.43,
+    "ret20":1.0167597765,
+    "streak":2,
+    "close":10.83,
     "board":"main"
   },
   {
-    "code":"688203",
-    "name":"海正生材",
+    "code":"688651",
+    "name":"盛邦安全",
     "score":100.0,
-    "ret20":0.8694900605,
+    "ret20":0.9613832853,
     "streak":1,
-    "close":21.63,
+    "close":34.03,
+    "board":"star"
+  },
+  {
+    "code":"603232",
+    "name":"格尔软件",
+    "score":100.0,
+    "ret20":0.9352396972,
+    "streak":1,
+    "close":23.01,
+    "board":"main"
+  },
+  {
+    "code":"688030",
+    "name":"山石网科",
+    "score":100.0,
+    "ret20":0.9011532125,
+    "streak":1,
+    "close":23.08,
     "board":"star"
   }
 ]

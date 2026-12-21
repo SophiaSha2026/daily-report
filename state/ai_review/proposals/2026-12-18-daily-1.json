@@ -1,12 +1,14 @@
 {
  "id": "2026-12-18-daily-1",
  "date": "2026-12-18",
- "status": "pending",
+ "status": "applied",
  "created": "2026-12-18T17:59:21+08:00",
  "type": "process",
  "title": "复盘材料的真值窗口改成「最近已定的清单」",
  "detail": "现在 truth_recent_lists 只给最近 12 份，全都不满 20 根。改成另外附最近 10 份 final=true 的清单（大约 11-04~11-18 那批）的 hit_rate_open 和 base_open_final，第 5 项才核得了。",
  "expected_effect": "每日复盘能直接比买得到口径的命中和同期基准",
  "risk": "只是多带几行材料，不影响流水线",
- "how_to_verify": "下一次复盘材料里 truth 至少有 1 行 final=true，且 hit_rate_open 不是 null"
+ "how_to_verify": "下一次复盘材料里 truth 至少有 1 行 final=true，且 hit_rate_open 不是 null",
+ "updated": "2026-12-19T13:19:42+08:00",
+ "note": "流程提案：记录"
 }

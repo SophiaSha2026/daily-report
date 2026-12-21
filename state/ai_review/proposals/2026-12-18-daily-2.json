@@ -1,12 +1,14 @@
 {
  "id": "2026-12-18-daily-2",
  "date": "2026-12-18",
- "status": "pending",
+ "status": "applied",
  "created": "2026-12-18T17:59:21+08:00",
  "type": "process",
  "title": "复盘材料去掉已停用的长期调整突破，补上选股模型5 / 8 / 4",
  "detail": "按 local_run.STOPPED 跳过 pullback；另外附 state/model5、model8、model4 当天的 sent_<日>.json 和 alert_<日>.json 是否存在，以及存档 csv 的日期。这三条线 17:58 / 18:00 / 18:30 发信，复盘时间要排到 18:35 之后。",
  "expected_effect": "第 1 项覆盖到实际在发信的每一条线，不再把停用的线判成缺标记",
  "risk": "复盘时间往后挪，结果出来得晚一点",
- "how_to_verify": "下一次材料里有 model5 / model8 / model4 的 sent 标记字段，没有 pullback 段"
+ "how_to_verify": "下一次材料里有 model5 / model8 / model4 的 sent 标记字段，没有 pullback 段",
+ "updated": "2026-12-19T13:19:44+08:00",
+ "note": "流程提案：记录"
 }

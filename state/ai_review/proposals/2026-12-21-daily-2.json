@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-21-daily-2",
+ "date": "2026-12-21",
+ "status": "pending",
+ "created": "2026-12-21T17:56:31+08:00",
+ "type": "process",
+ "title": "复盘材料补上已经满 20 根的清单的真值",
+ "detail": "生成每日复盘材料时，除了最近 12 份，再带上最近 3 份 final=true 的清单的 hit_rate_open、base_open_final 和 hit_rate",
+ "expected_effect": "第 5 项每天都有数字可以比，不会全是 null",
+ "risk": "只是材料多几行",
+ "how_to_verify": "下一次复盘的材料里出现 final=true 的行"
+}
