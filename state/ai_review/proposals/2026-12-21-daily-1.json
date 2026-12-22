@@ -1,12 +1,14 @@
 {
  "id": "2026-12-21-daily-1",
  "date": "2026-12-21",
- "status": "pending",
+ "status": "applied",
  "created": "2026-12-21T17:56:31+08:00",
  "type": "code",
  "title": "run_meta 写清达标只数",
  "detail": "src/breakout/daily.py 写 run_meta 的地方：rule=ret20 时，把影子模型 >=SCORE_MIN 的只数（日志里的 48）写进 n_qualified，或者另起一个 n_shadow_qualified 字段，和 score_stats.jsonl 保持同一个口径",
  "expected_effect": "run_meta 和 score_stats 对得上，复盘能直接比 60 天的分布",
  "risk": "run_meta 不进模型指纹，对清单没有影响；selftest_breakout 里如果有断言 run_meta 字段，要跟着改",
- "how_to_verify": "跑 selftest_breakout，再试跑一次，看 run_meta.n_qualified 是否等于 score_stats 当天那一行"
+ "how_to_verify": "跑 selftest_breakout，再试跑一次，看 run_meta.n_qualified 是否等于 score_stats 当天那一行",
+ "updated": "2026-12-22T10:28:27+08:00",
+ "note": "代码提案不自动改代码；已记入 docs/breakout_log.md 待办"
 }

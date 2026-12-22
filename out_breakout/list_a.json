@@ -3,90 +3,90 @@
     "code":"688489",
     "name":"三未信安",
     "score":100.0,
-    "ret20":1.7166504382,
-    "streak":12,
-    "close":55.8,
+    "ret20":1.6941580756,
+    "streak":13,
+    "close":54.88,
     "board":"star"
   },
   {
     "code":"301316",
     "name":"慧博云通",
     "score":100.0,
-    "ret20":1.082717873,
-    "streak":9,
-    "close":56.4,
+    "ret20":0.8171717172,
+    "streak":10,
+    "close":53.97,
     "board":"chinext"
   },
   {
     "code":"002268",
     "name":"电科网安",
     "score":100.0,
-    "ret20":1.4936921783,
-    "streak":7,
-    "close":29.65,
-    "board":"main"
-  },
-  {
-    "code":"603926",
-    "name":"铁流股份",
-    "score":100.0,
-    "ret20":0.8316498316,
-    "streak":4,
-    "close":27.2,
+    "ret20":1.3467122118,
+    "streak":8,
+    "close":27.48,
     "board":"main"
   },
   {
     "code":"603080",
     "name":"新疆火炬",
     "score":100.0,
-    "ret20":1.0501547988,
-    "streak":3,
-    "close":33.11,
+    "ret20":1.2565055762,
+    "streak":4,
+    "close":36.42,
     "board":"main"
   },
   {
     "code":"002467",
     "name":"二六三",
     "score":100.0,
-    "ret20":1.0941475827,
-    "streak":2,
-    "close":8.23,
+    "ret20":0.8759493671,
+    "streak":3,
+    "close":7.41,
     "board":"main"
   },
   {
     "code":"000721",
     "name":"西安饮食",
     "score":100.0,
-    "ret20":1.0167597765,
-    "streak":2,
-    "close":10.83,
+    "ret20":0.8292682927,
+    "streak":3,
+    "close":9.75,
     "board":"main"
   },
   {
     "code":"688651",
     "name":"盛邦安全",
     "score":100.0,
-    "ret20":0.9613832853,
-    "streak":1,
-    "close":34.03,
+    "ret20":0.8311085316,
+    "streak":2,
+    "close":31.55,
+    "board":"star"
+  },
+  {
+    "code":"688030",
+    "name":"山石网科",
+    "score":100.0,
+    "ret20":0.7407101569,
+    "streak":2,
+    "close":21.08,
     "board":"star"
   },
   {
     "code":"603232",
     "name":"格尔软件",
     "score":100.0,
-    "ret20":0.9352396972,
-    "streak":1,
-    "close":23.01,
+    "ret20":0.7345058626,
+    "streak":2,
+    "close":20.71,
     "board":"main"
   },
   {
-    "code":"688030",
-    "name":"山石网科",
+    "code":"300369",
+    "name":"绿盟科技",
     "score":100.0,
-    "ret20":0.9011532125,
+    "ret20":0.7771428571,
     "streak":1,
-    "close":23.08,
-    "board":"star"
+    "close":15.55,
+    "board":"chinext"
   }
 ]

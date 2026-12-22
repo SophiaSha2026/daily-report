@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-22-daily-1",
+ "date": "2026-12-22",
+ "status": "pending",
+ "created": "2026-12-22T17:58:24+08:00",
+ "type": "process",
+ "title": "复盘材料补上最近已定的清单",
+ "detail": "生成每日复盘材料时，truth_recent_lists 除了最近 12 份，再带上最近 5 份 final=true 的清单（bars>=20），连同 hit_rate_open 和 base_open_final。",
+ "expected_effect": "第 5 项每天都能核买得到口径的命中率对基准，不会整段 null。",
+ "risk": "材料多几行，没有别的风险。",
+ "how_to_verify": "下一次复盘材料里至少有一条 final=true，hit_rate_open 不是 null。"
+}

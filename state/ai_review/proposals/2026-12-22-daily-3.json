@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-22-daily-3",
+ "date": "2026-12-22",
+ "status": "pending",
+ "created": "2026-12-22T17:58:24+08:00",
+ "type": "code",
+ "title": "run_meta 记清单 A 的题材分布",
+ "detail": "在 src/breakout/daily.py 写 run_meta 时，用 cache/codes.csv 或现有的行业数据多记一个字段，例如 theme_top（清单 A 里最多的那个行业和只数）。只描述，不进排序、不进剔除。",
+ "expected_effect": "像今天约 7/10 都是网络安全这样的集中，能从数字上看出来，不用靠认名字。",
+ "risk": "run_meta 多一个字段，selftest_gui / e2e 里对 run_meta 键的断言可能要跟着改。不碰 features.py 等四个文件，模型指纹不会变。",
+ "how_to_verify": "跑 selftest_breakout 和 selftest_gui；下一份 run_meta 里有这个字段，只数和 list_a 对得上。"
+}

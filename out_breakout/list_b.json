@@ -1,35 +1,35 @@
 [
   {
+    "code":"002164",
+    "name":"宁波东力",
+    "best":100.0,
+    "days":3,
+    "streak":2,
+    "close":25.0,
+    "rise":66.2,
+    "drop":-9.4,
+    "first":"2026-10-22"
+  },
+  {
     "code":"002086",
     "name":"东方海洋",
     "best":100.0,
     "days":12,
     "streak":5,
-    "close":5.77,
+    "close":6.29,
     "rise":104.1,
-    "drop":-17.3,
+    "drop":-9.9,
     "first":"2026-11-03"
-  },
-  {
-    "code":"301391",
-    "name":"卡莱特",
-    "best":100.0,
-    "days":11,
-    "streak":9,
-    "close":69.42,
-    "rise":23.5,
-    "drop":-18.3,
-    "first":"2026-11-27"
   },
   {
     "code":"301316",
     "name":"慧博云通",
     "best":100.0,
-    "days":10,
-    "streak":9,
-    "close":56.4,
+    "days":11,
+    "streak":10,
+    "close":53.97,
     "rise":24.7,
-    "drop":-14.8,
+    "drop":-18.5,
     "first":"2026-12-03"
   }
 ]

@@ -1,0 +1,111 @@
+{
+ "kind": "daily",
+ "date": "2026-12-22",
+ "at": "2026-12-22T17:58:24+08:00",
+ "usd": 0.828,
+ "severity": "正常",
+ "summary": "2026-12-22 起涨预测正常跑完：目标日对得上，不是试跑，有 sent 标记，推送成功（17:57:31）。清单 A 10 只，B 3 只；剔除 349 只，n_ok 5026，都在近 60 天正常范围（5021~5045）；>=97 分 44 只，落在常见区间。模型 12-08 训练，14 天，不重训是对的；没有漂移提示，重训验收也没拒。邮件按 NO_MAIL 停发，所以 mail_sent 停在 12-18，是预期的。长期调整突破 12-07 停用，没有当天产物也是预期的。当天没有会让清单出错的问题。三处要留意：清单 A 按板块分散，但按题材约 7/10 是网络安全；慧博云通同时在 A 和 B；真值材料里最近 12 份都没到 20 根，这次核不了命中率对基准。",
+ "checked": [
+  "1 run_meta.date / dry / mail_sent / sent_marker（两条线）",
+  "2 起涨预测 n_qualified / n_ok / rejected / short_excluded 对照 score_stats_60d；refit / drift；model.fit_date；update_status.short",
+  "3 日志尾 WARNING / ERROR / 超时 / 接手 / 推送",
+  "4 清单 A 板块构成、连续天数分布",
+  "5 真值（材料不足，见发现）",
+  "6 推送状态、regime_10d",
+  "7 AI 用量"
+ ],
+ "findings": [
+  {
+   "severity": "正常",
+   "where": "out_breakout/run_meta.json；state/sent",
+   "evidence": "run_meta.date=2026-12-22，dry=false，sent_marker=true；mail_sent.date=2026-12-18；日志 17:53:21「起涨预测 2026-12-19 起不发邮件（local_run.NO_MAIL）」、17:57:26「SKIP_MAIL 已设」",
+   "why": "12-19 起按设计停发邮件，mail_sent.json 不再更新。「跑完了」只认 run_meta 加 sent 标记，两样都对得上目标日。"
+  },
+  {
+   "severity": "正常",
+   "where": "out_pullback/run_meta.json",
+   "evidence": "run_meta.date=2026-12-07，sent_marker=false，最后一次发信 2026-12-08T05:49:51",
+   "why": "长期调整突破 2026-12-07 已停用（local_run.STOPPED），没有 12-22 的产物是预期的，不算漏跑。"
+  },
+  {
+   "severity": "正常",
+   "where": "起涨预测 STEP 3 打分；state/breakout/score_stats.jsonl",
+   "evidence": "候选 5375，剔除 349，n_ok 5026（近 60 天 12 月区间 5021~5045）；>=97 分 44 只（12-08~12-21 在 20~117 之间）；short_excluded 0；refit_rejected false；drift_note 为空；模型 2026-12-08 训练，14 天 < 30",
+   "why": "各项计数都在历史分布内。模型没到期，没有重训，符合规则。"
+  },
+  {
+   "severity": "正常",
+   "where": "state/breakout/update_status.json",
+   "evidence": "appended 5546，short 24 只（日志「其中新股 24 只」），missing 0，merge_check lost 0，日线覆盖 99.7%，前一日 100.0%",
+   "why": "short 全部是新股，不占 50 只上限，也没有老票丢当天那根。"
+  },
+  {
+   "severity": "注意",
+   "where": "清单 A（out_breakout/list_a.json）",
+   "evidence": "板块：main 5 / star 3 / chinext 2。按题材，三未信安、电科网安、盛邦安全、山石网科、格尔软件、绿盟科技、二六三约 7 只属网络安全 / 密码",
+   "why": "按板块看是分散的，按题材高度集中，同一题材回落会整组一起回撤。规则（ret20 前 10）本来就不管题材，当天结果没有错。"
+  },
+  {
+   "severity": "注意",
+   "where": "清单 A 与清单 B",
+   "evidence": "301316 慧博云通 A 里 streak=10；B 里 days=11、drop=-18.5%",
+   "why": "同一只票同时在「冲高」和「可能见顶」两份清单里，看的人可能拿不准。之前是否也常这样，材料里看不出来。"
+  },
+  {
+   "severity": "注意",
+   "where": "真值材料 truth_recent_lists",
+   "evidence": "12-07~12-22 共 12 份 final 全为 false（bars 0~11），hit_rate_open 全部为 null；累计 truth_by.all 是 429 只命中 54 只，12.6%，没有基准对照",
+   "why": "材料里没有已定的清单，第 5 项（买得到口径命中率对同期基准）这次核不了。"
+  },
+  {
+   "severity": "注意",
+   "where": "STEP 2 build 日志",
+   "evidence": "「共同起点 2023-04-18 砍掉了 69 个交易日……砍得这么多要核一下是不是该跑 backfill --stage refresh」",
+   "why": "这是代码自带的提示，不是错误。训练表 4074748 行生成正常，不影响当天打分，但每天都会出现。"
+  },
+  {
+   "severity": "正常",
+   "where": "日志尾 / state/push_status.json",
+   "evidence": "没有 WARNING / ERROR / 超时 / 接手。push_status ok=true，at 17:57:31，「sent: breakout 2026-12-22」；fetch_quotes 请求 5375 返回 5375",
+   "why": "推送成功，行情也取全了。面板那一步 17:53:24→17:57:26 用了 4 分钟，略慢，但正常完成。"
+  },
+  {
+   "severity": "正常",
+   "where": "state/regime_daily.jsonl",
+   "evidence": "12-22 上涨占比 0.194，中位数 -1.47%，涨停 38 / 跌停 29；前一日 0.846、+1.77%；12-09 是 0.184、-1.41%",
+   "why": "大跌一天，但在近 10 天的区间里，不算极端。base20 为空是因为最近 20 根还没走完。"
+  },
+  {
+   "severity": "正常",
+   "where": "state/ai_usage.jsonl",
+   "evidence": "今天 $0、0 次；本月 $13.47、14 次；警戒线 日 $10 / 月 $100，warn=false",
+   "why": "没超警戒线。"
+  }
+ ],
+ "proposals": [
+  {
+   "type": "process",
+   "title": "复盘材料补上最近已定的清单",
+   "detail": "生成每日复盘材料时，truth_recent_lists 除了最近 12 份，再带上最近 5 份 final=true 的清单（bars>=20），连同 hit_rate_open 和 base_open_final。",
+   "expected_effect": "第 5 项每天都能核买得到口径的命中率对基准，不会整段 null。",
+   "risk": "材料多几行，没有别的风险。",
+   "how_to_verify": "下一次复盘材料里至少有一条 final=true，hit_rate_open 不是 null。"
+  },
+  {
+   "type": "process",
+   "title": "复盘材料写明停发和停用状态",
+   "detail": "材料里给起涨预测带上 no_mail=true（来自 local_run.NO_MAIL），给长期调整突破带上 stopped=true（来自 local_run.STOPPED）。",
+   "expected_effect": "mail_sent 日期旧、pullback 停在 12-07 的情况可以直接判成预期，省得每天再推一遍。",
+   "risk": "无。",
+   "how_to_verify": "看下一份材料里有没有这两个字段，值对不对。"
+  },
+  {
+   "type": "code",
+   "title": "run_meta 记清单 A 的题材分布",
+   "detail": "在 src/breakout/daily.py 写 run_meta 时，用 cache/codes.csv 或现有的行业数据多记一个字段，例如 theme_top（清单 A 里最多的那个行业和只数）。只描述，不进排序、不进剔除。",
+   "expected_effect": "像今天约 7/10 都是网络安全这样的集中，能从数字上看出来，不用靠认名字。",
+   "risk": "run_meta 多一个字段，selftest_gui / e2e 里对 run_meta 键的断言可能要跟着改。不碰 features.py 等四个文件，模型指纹不会变。",
+   "how_to_verify": "跑 selftest_breakout 和 selftest_gui；下一份 run_meta 里有这个字段，只数和 list_a 对得上。"
+  }
+ ]
+}
