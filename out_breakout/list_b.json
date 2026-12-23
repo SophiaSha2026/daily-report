@@ -5,31 +5,42 @@
     "best":100.0,
     "days":3,
     "streak":2,
-    "close":25.0,
+    "close":23.21,
     "rise":66.2,
-    "drop":-9.4,
+    "drop":-15.9,
     "first":"2026-10-22"
   },
   {
-    "code":"002086",
-    "name":"东方海洋",
+    "code":"002708",
+    "name":"光洋股份",
     "best":100.0,
-    "days":12,
-    "streak":5,
-    "close":6.29,
-    "rise":104.1,
-    "drop":-9.9,
-    "first":"2026-11-03"
+    "days":2,
+    "streak":1,
+    "close":26.84,
+    "rise":23.5,
+    "drop":-11.9,
+    "first":"2026-11-13"
   },
   {
-    "code":"301316",
-    "name":"慧博云通",
+    "code":"301252",
+    "name":"同星科技",
     "best":100.0,
-    "days":11,
-    "streak":10,
-    "close":53.97,
-    "rise":24.7,
-    "drop":-18.5,
-    "first":"2026-12-03"
+    "days":4,
+    "streak":3,
+    "close":59.22,
+    "rise":52.3,
+    "drop":-8.5,
+    "first":"2026-11-24"
+  },
+  {
+    "code":"002268",
+    "name":"电科网安",
+    "best":100.0,
+    "days":9,
+    "streak":9,
+    "close":26.92,
+    "rise":20.6,
+    "drop":-9.2,
+    "first":"2026-12-11"
   }
 ]

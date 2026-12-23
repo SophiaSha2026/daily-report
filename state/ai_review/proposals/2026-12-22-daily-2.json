@@ -1,12 +1,14 @@
 {
  "id": "2026-12-22-daily-2",
  "date": "2026-12-22",
- "status": "pending",
+ "status": "applied",
  "created": "2026-12-22T17:58:24+08:00",
  "type": "process",
  "title": "复盘材料写明停发和停用状态",
  "detail": "材料里给起涨预测带上 no_mail=true（来自 local_run.NO_MAIL），给长期调整突破带上 stopped=true（来自 local_run.STOPPED）。",
  "expected_effect": "mail_sent 日期旧、pullback 停在 12-07 的情况可以直接判成预期，省得每天再推一遍。",
  "risk": "无。",
- "how_to_verify": "看下一份材料里有没有这两个字段，值对不对。"
+ "how_to_verify": "看下一份材料里有没有这两个字段，值对不对。",
+ "updated": "2026-12-23T03:38:10+08:00",
+ "note": "流程提案：记录"
 }

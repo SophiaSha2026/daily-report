@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-23-daily-1",
+ "date": "2026-12-23",
+ "status": "pending",
+ "created": "2026-12-23T17:57:49+08:00",
+ "type": "code",
+ "title": "run_meta 补 n_qualified",
+ "detail": "在 src/breakout/daily.py 写 run_meta 的地方，把 ≥SCORE_MIN 的只数（就是写进 score_stats.jsonl 的那个数）一起写进 run_meta.n_qualified，和 score_stats 用同一个变量，不另算。",
+ "expected_effect": "run_meta 和 score_stats 的 n_qualified 一致，复盘时不再读到 null。",
+ "risk": "run_meta 不进模型指纹，不影响选票；selftest_breakout 里如果有对 run_meta 字段的断言要跟着改。",
+ "how_to_verify": "跑一次 --dry 试跑，确认 run_meta.n_qualified 等于 score_stats 当天那一行的值；三条自测全过。"
+}

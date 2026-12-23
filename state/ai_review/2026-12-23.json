@@ -1,0 +1,133 @@
+{
+ "kind": "daily",
+ "date": "2026-12-23",
+ "at": "2026-12-23T17:57:49+08:00",
+ "usd": 0.874,
+ "severity": "注意",
+ "summary": "2026-12-23 起涨预测已正常跑完：run_meta.date = 目标日 2026-12-23，dry=false，sent 标记在，17:56:36 推送成功。没有触发重训（模型 12-08 训练，到今天 15 天），也没有漂移提示。日线补到目标日，merge_check 没丢行，没拉到的 23 只全是新股，没有因此剔出清单。邮件 mail_sent 停在 12-18，原因是 12-19 起按 NO_MAIL 停发；长期调整突破停在 12-07，原因是 12-07 已停用（STOPPED）。这两处都是预期行为，不是故障。当天清单和数字没有判严重的问题。需要注意的有四点：① 清单 A 里 6/10 是网安/信创方向；② 当天全市场普跌（上涨占比 12.85%，中位跌 2.43%）；③ run_meta.n_qualified 为 null，score_stats 记的是 39；④ 真值分桶标签写错，近 12 份清单也都还没定，第 5 项（命中对比基准）这次没法核。",
+ "checked": [
+  "1 两条线 run_meta.date / dry / mail_sent / sent_marker",
+  "2 起涨预测 n_qualified / n_ok / rejected / short_excluded 对照 score_stats_60d；refit_rejected / drift_note；model.fit_date 年龄；update_status.short",
+  "3 日志尾 WARNING / ERROR / 超时 / 接手 / 推送失败 / 退出码 0 没做事",
+  "4 清单 A 板块构成与连续天数分布",
+  "5 真值：近期清单定没定、买得到口径命中 vs 基准",
+  "6 推送状态、regime_10d 极端值",
+  "7 AI 用量警戒线"
+ ],
+ "findings": [
+  {
+   "severity": "正常",
+   "where": "out_breakout/run_meta.json + state/sent + push_status.json",
+   "evidence": "run_meta.date=2026-12-23，dry=false，sent_marker=true，push_status ok「sent: breakout 2026-12-23 [local]」17:56:36；日志「起涨预测 2026-12-19 起不发邮件（local_run.NO_MAIL），只更新面板」「SKIP_MAIL 已设」",
+   "why": "目标日对得上，是真跑，sent 标记也推上去了。mail_sent.date 停在 2026-12-18（n_a 10、n_b 5），这是 NO_MAIL 停邮件之后的预期状态，不算漏发。"
+  },
+  {
+   "severity": "正常",
+   "where": "长期调整突破 out_pullback/run_meta.json",
+   "evidence": "run_meta.date=2026-12-07，sent_marker=false，最后一次日志 2026-12-08 05:49 发的是 12-07 的信",
+   "why": "12-07 已按 local_run.STOPPED 停用，计划任务也注销了，所以今天没有产物是预期的，不是当天故障。"
+  },
+  {
+   "severity": "正常",
+   "where": "起涨预测 STEP 3 打分 / refit_status / model.json",
+   "evidence": "「用已有模型（2026-12-08 训练，15 天前，49 个特征）」；refit_rejected=false；drift_note 为空；drift_baseline_days 43；refit_status 12-08 验收通过（新模型 top10 0.257，旧的 0.192）",
+   "why": "15 天没到 30 天上限，不该重训，实际也没重训；打分分布没有漂移提示。"
+  },
+  {
+   "severity": "正常",
+   "where": "state/breakout/update_status.json + 日志 STEP 2",
+   "evidence": "appended 5540，missing 0，merge_check lost 0（expected 5550 = target_rows 5550）；short 23 只全在 new_codes 里（新股）；short_excluded=0；「日线覆盖 99.7%，2026-12-23 5550 行，前一日 5551 行」",
+   "why": "日线补到了目标日，没补到的只有新股，没有因为短缺把票剔出清单。"
+  },
+  {
+   "severity": "正常",
+   "where": "rejected / n_ok 对照 score_stats_60d",
+   "evidence": "今天 n_candidates 5371，rejected 350，n_ok 5021。12-02~12-22 的 n_ok 在 5021~5045 之间；score_stats 记今天模型 ≥97 分 39 只，同期是 1~1791 只，12 月多在 15~54 只；top10_p_mean 0.379，12 月是 0.21~0.40",
+   "why": "这几个数都在近 60 天的分布里，没有异常。"
+  },
+  {
+   "severity": "注意",
+   "where": "out_breakout/run_meta.json 字段 n_qualified",
+   "evidence": "run_meta.n_qualified=null；同一天 score_stats.jsonl 记 n_qualified=39，日志写「>=97 分 39 只」",
+   "why": "清单本身没受影响。但同一个量在 run_meta 里空着、在 score_stats 里有值，用 run_meta 做复盘或对账时会读到 null，口径看起来对不上。"
+  },
+  {
+   "severity": "注意",
+   "where": "清单 A 构成（out_breakout/list_a.json）",
+   "evidence": "板块：main 7、star 3，没有创业板和北交所。题材：三未信安、电科网安、盛邦安全、格尔软件、东信和平、太极股份，6/10 是密码/网安/信创方向。连续天数 13/9/5/4/3/3/1/1/1/1，n_streak3=6 和这组数对得上",
+   "why": "按板块看不算集中，但同一题材占了 6 成，这几只的涨跌会高度相关。清单按 ret20 规则排序，属于规则本身的结果，这里只记录。"
+  },
+  {
+   "severity": "注意",
+   "where": "清单 B 和清单 A 重叠",
+   "evidence": "002268 电科网安同时在清单 A（streak 9）和清单 B（days 9，drop -9.2%，rise 20.6%）",
+   "why": "同一只票既列为冲高密度、又列为可能见顶，看清单的人容易疑惑。材料里看不出这是设计允许的还是规则漏了互斥，需要人确认。"
+  },
+  {
+   "severity": "注意",
+   "where": "日志 STEP 2/3（build 特征表）",
+   "evidence": "「共同起点 2023-04-18 砍掉了 69 个交易日（全期最大 5559 只，起点当天 5008 只）。砍得这么多要核一下是不是该跑 backfill --stage refresh 把起点对齐」",
+   "why": "日志自己提示要核查，当天打分没受影响。如果这句话天天出现却没人处理，等于失效的告警。"
+  },
+  {
+   "severity": "注意",
+   "where": "日志时间线",
+   "evidence": "股东人数 14 期全量拉取 17:35:13~17:37:27；日线就绪 17:37:29；面板这一步 17:52:34→17:56:32 用了 4 分钟；推送在 17:56:36",
+   "why": "选股模型5 计划 17:58 发信，选股模型18/8 计划 18:00 发信，三条都等日线就绪。今天就绪比它们早 20 多分钟，没出问题。但股东人数看起来是 14 期全量重拉，不是一天刷一次的增量；再晚一点就会挤到 17:58 这个发信点。"
+  },
+  {
+   "severity": "注意",
+   "where": "truth_by.streak 分桶标签（breakout/truth.py 产物）",
+   "evidence": "连续≥2天 98 + ≥3 48 + ≥4 26 + ≥5 51 + 首日 206 = 429 = all.n",
+   "why": "各桶加起来正好等于总数，说明这些桶互不包含，实际是「恰好 2/3/4 天、≥5 天」，标签却写成「≥」，读成绩时会读错。另外按分数分的桶（97/98/99 分）是旧的模型口径，现在清单按 ret20 规则选，这组切片和实际选法对不上。"
+  },
+  {
+   "severity": "注意",
+   "where": "regime_10d 2026-12-23 / truth_recent_lists",
+   "evidence": "12-23 上涨占比 0.1285，中位 -2.427%，跌停 34（涨停 36），成交 13125 亿，是 10 天里最低；12-22 上涨占比 0.1942。近 12 份清单（12-08~12-23）都 final=false，bars 0~11，hit_rate_open 全是 null，base20 也全是 null",
+   "why": "连着两天普跌，今天是 10 天里最弱的一天。真值方面，这次材料里没有一份已定的清单，也没有基准值，第 5 项（买得到口径命中对比同期基准）这次核不了。全期累计 429 只命中 12.6%（CI 9.8%~16.1%）是收盘口径，也没有对应的基准可比。"
+  }
+ ],
+ "proposals": [
+  {
+   "type": "code",
+   "title": "run_meta 补 n_qualified",
+   "detail": "在 src/breakout/daily.py 写 run_meta 的地方，把 ≥SCORE_MIN 的只数（就是写进 score_stats.jsonl 的那个数）一起写进 run_meta.n_qualified，和 score_stats 用同一个变量，不另算。",
+   "expected_effect": "run_meta 和 score_stats 的 n_qualified 一致，复盘时不再读到 null。",
+   "risk": "run_meta 不进模型指纹，不影响选票；selftest_breakout 里如果有对 run_meta 字段的断言要跟着改。",
+   "how_to_verify": "跑一次 --dry 试跑，确认 run_meta.n_qualified 等于 score_stats 当天那一行的值；三条自测全过。"
+  },
+  {
+   "type": "code",
+   "title": "修正真值分桶标签",
+   "detail": "把 src/breakout/truth.py 里 streak 分桶的标签从「连续≥2天/≥3天/≥4天」改成「连续2天/3天/4天」，「≥5天」保持不变。另外把按分数分的桶标成模型口径，或在 rule=ret20 时不再输出。",
+   "expected_effect": "面板和复盘看到的分桶含义和实际计数一致。",
+   "risk": "只改文字，不动计数；读这些标签的面板或自测断言要同步改。",
+   "how_to_verify": "改完后各桶 n 加起来仍等于 all.n（429），标签不带「≥」的桶互不包含。"
+  },
+  {
+   "type": "process",
+   "title": "复盘材料标出停发 / 停用状态，并补上已定的真值",
+   "detail": "生成复盘材料的脚本做两件事：① 读 local_run.NO_MAIL 和 STOPPED，给每条线写 mail_expected / stopped 字段，避免每天把 mail_sent=12-18、pullback 停在 12-07 当成待查项；② truth_recent_lists 至少带上最近 5 份 final=true 的清单，附 hit_rate_open 和 base_open_final。",
+   "expected_effect": "第 1 项不再出现预期内的「异常」；第 5 项每天都有已定的数据可以核对。",
+   "risk": "只改材料，不碰流水线。",
+   "how_to_verify": "下一次复盘材料里有 stopped / mail_expected 字段，且至少有一份 final=true、hit_rate_open 不为 null 的清单。"
+  },
+  {
+   "type": "process",
+   "title": "共同起点告警要有人跟进",
+   "detail": "「共同起点 2023-04-18 砍掉 69 个交易日」如果每天都出现，就排一次人工核查，确认要不要跑 backfill --stage refresh。注意 refresh 会重拉日线，要放在非交易时段并按教训 36 走一遍流程。核完后要么处理掉，要么把阈值写进文档，不要让它天天刷日志。",
+   "expected_effect": "日志里的告警要么被处理，要么被说明，不会变成没人看的噪音。",
+   "risk": "refresh 会改动 daily.parquet 和训练表，重拉之后特征分布可能有小幅变化。",
+   "how_to_verify": "查最近几天的日志，确认这句是不是天天出现；处理完后这句消失，或者起点被砍掉的天数明显减少。"
+  },
+  {
+   "type": "process",
+   "title": "盯住日线就绪时刻",
+   "detail": "在控制台或复盘材料里记录每天「日线就绪」的时刻（今天 17:37:29），以及股东人数这一步拉了几期、用时多少（今天 14/14 期，约 2 分多钟）。就绪晚于 17:50 就标黄，因为选股模型5 17:58 发信、18 和 8 18:00 发信都要等它。",
+   "expected_effect": "在依赖日线的几封信被拖晚之前就能看到信号。",
+   "risk": "只是监控，不改流程。",
+   "how_to_verify": "连续几天的材料里都有就绪时刻；某天超过 17:50 时出现黄色标记。"
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-23-daily-3",
+ "date": "2026-12-23",
+ "status": "pending",
+ "created": "2026-12-23T17:57:49+08:00",
+ "type": "process",
+ "title": "复盘材料标出停发 / 停用状态，并补上已定的真值",
+ "detail": "生成复盘材料的脚本做两件事：① 读 local_run.NO_MAIL 和 STOPPED，给每条线写 mail_expected / stopped 字段，避免每天把 mail_sent=12-18、pullback 停在 12-07 当成待查项；② truth_recent_lists 至少带上最近 5 份 final=true 的清单，附 hit_rate_open 和 base_open_final。",
+ "expected_effect": "第 1 项不再出现预期内的「异常」；第 5 项每天都有已定的数据可以核对。",
+ "risk": "只改材料，不碰流水线。",
+ "how_to_verify": "下一次复盘材料里有 stopped / mail_expected 字段，且至少有一份 final=true、hit_rate_open 不为 null 的清单。"
+}
