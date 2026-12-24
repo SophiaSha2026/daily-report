@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-24-daily-1",
+ "date": "2026-12-24",
+ "status": "pending",
+ "created": "2026-12-24T17:59:03+08:00",
+ "type": "process",
+ "title": "复盘材料补一段「最近已定清单」",
+ "detail": "truth_recent_lists 现在只取最近 12 份，全是没满 20 根的。改成另加最近 5 份 final=true 的清单（大约 11-24~12-01），带 hit_rate_open、base_open_final 和两者之差。",
+ "expected_effect": "第 5 项每天都能核到买得到口径的命中率和基准差，不再出现空项。",
+ "risk": "只是多取几行 JSON，材料稍长一点。",
+ "how_to_verify": "第二天的材料里能看到 final=true、hit_rate_open 不为 null 的行。"
+}

@@ -1,12 +1,14 @@
 {
  "id": "2026-12-23-daily-2",
  "date": "2026-12-23",
- "status": "pending",
+ "status": "applied",
  "created": "2026-12-23T17:57:49+08:00",
  "type": "code",
  "title": "修正真值分桶标签",
  "detail": "把 src/breakout/truth.py 里 streak 分桶的标签从「连续≥2天/≥3天/≥4天」改成「连续2天/3天/4天」，「≥5天」保持不变。另外把按分数分的桶标成模型口径，或在 rule=ret20 时不再输出。",
  "expected_effect": "面板和复盘看到的分桶含义和实际计数一致。",
  "risk": "只改文字，不动计数；读这些标签的面板或自测断言要同步改。",
- "how_to_verify": "改完后各桶 n 加起来仍等于 all.n（429），标签不带「≥」的桶互不包含。"
+ "how_to_verify": "改完后各桶 n 加起来仍等于 all.n（429），标签不带「≥」的桶互不包含。",
+ "updated": "2026-12-24T00:00:41+08:00",
+ "note": "代码提案不自动改代码；已记入 docs/breakout_log.md 待办"
 }

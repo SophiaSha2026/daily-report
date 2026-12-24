@@ -3,90 +3,90 @@
     "code":"688489",
     "name":"三未信安",
     "score":100.0,
-    "ret20":1.8940874036,
+    "ret20":1.8624685139,
     "streak":13,
-    "close":56.29,
+    "close":56.82,
     "board":"star"
   },
   {
     "code":"002268",
     "name":"电科网安",
     "score":100.0,
-    "ret20":1.3490401396,
-    "streak":9,
-    "close":26.92,
+    "ret20":1.415480427,
+    "streak":10,
+    "close":27.15,
     "board":"main"
   },
   {
     "code":"603080",
     "name":"新疆火炬",
     "score":100.0,
-    "ret20":1.4269156471,
-    "streak":5,
-    "close":37.69,
-    "board":"main"
-  },
-  {
-    "code":"000721",
-    "name":"西安饮食",
-    "score":100.0,
-    "ret20":0.9169811321,
-    "streak":4,
-    "close":10.16,
+    "ret20":1.5064935065,
+    "streak":6,
+    "close":38.6,
     "board":"main"
   },
   {
     "code":"688651",
     "name":"盛邦安全",
     "score":100.0,
-    "ret20":0.8388096714,
-    "streak":3,
-    "close":29.66,
+    "ret20":0.9751908397,
+    "streak":4,
+    "close":31.05,
     "board":"star"
-  },
-  {
-    "code":"603232",
-    "name":"格尔软件",
-    "score":100.0,
-    "ret20":0.8287197232,
-    "streak":3,
-    "close":21.14,
-    "board":"main"
   },
   {
     "code":"000573",
     "name":"粤宏远Ａ",
     "score":100.0,
-    "ret20":0.9679300292,
-    "streak":1,
-    "close":6.75,
+    "ret20":1.1457725948,
+    "streak":2,
+    "close":7.36,
     "board":"main"
   },
   {
     "code":"002017",
     "name":"东信和平",
     "score":100.0,
-    "ret20":0.853515625,
-    "streak":1,
-    "close":18.98,
+    "ret20":0.9716713881,
+    "streak":2,
+    "close":20.88,
     "board":"main"
   },
   {
     "code":"002368",
     "name":"太极股份",
     "score":100.0,
-    "ret20":0.8250497018,
-    "streak":1,
-    "close":18.36,
+    "ret20":0.9077231695,
+    "streak":2,
+    "close":19.02,
     "board":"main"
   },
   {
-    "code":"688203",
-    "name":"海正生材",
+    "code":"688577",
+    "name":"浙海德曼",
     "score":100.0,
-    "ret20":0.7914831131,
+    "ret20":1.0454863541,
     "streak":1,
-    "close":24.4,
+    "close":58.46,
     "board":"star"
+  },
+  {
+    "code":"603009",
+    "name":"北特科技",
+    "score":100.0,
+    "ret20":0.9295980512,
+    "streak":1,
+    "close":79.21,
+    "board":"main"
+  },
+  {
+    "code":"300461",
+    "name":"田中精机",
+    "score":100.0,
+    "ret20":0.890228013,
+    "streak":1,
+    "close":58.03,
+    "board":"chinext"
   }
 ]
