@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-25-daily-3",
+ "date": "2026-12-25",
+ "status": "pending",
+ "created": "2026-12-25T17:58:50+08:00",
+ "type": "process",
+ "title": "复盘核对邮件这一项时以 sent 标记里的 mail 字段为准",
+ "detail": "NO_MAIL 期间 out_breakout/mail_sent.json 会一直停在 12-18。核对清单第 1 项改成：sent 标记 mail=false 并且日志有「SKIP_MAIL 已设」就算通过，不再要求 mail_sent.date 等于目标日。",
+ "expected_effect": "避免每天把停发邮件误报成漏发。",
+ "risk": "无",
+ "how_to_verify": "下一次复盘不再把 mail_sent 日期不一致列成问题。"
+}

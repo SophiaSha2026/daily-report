@@ -1,0 +1,111 @@
+{
+ "kind": "daily",
+ "date": "2026-12-25",
+ "at": "2026-12-25T17:58:50+08:00",
+ "usd": 0.92,
+ "severity": "注意",
+ "summary": "2026-12-25 起涨预测按目标日跑完：run_meta.date=2026-12-25，dry=false，sent 标记已推，推送成功，没有发现会让清单错掉或发错的问题。mail_sent.json 还停在 12-18，是 12-19 起 NO_MAIL 的预期结果。长期调整突破已停用，停在 12-07，也是预期。需要留意三件事：一是当天大跌（上涨占比 13.2%、跌停 102 家、中位跌 3.21%），清单 A 是在这种日子按 20 日涨幅选出来的；二是清单 A 10 只里有 5 只是网络安全 / 密码类；三是日志里有「共同起点砍掉 69 个交易日」的提示。另外，近 12 份清单都还没满 20 根 K 线，这次核对不了真值。",
+ "checked": [
+  "1 两条线 run_meta.date / dry / mail_sent / sent_marker",
+  "2 n_qualified / n_ok / rejected / short_excluded 对照 60 日分布；refit / drift；模型年龄；update_status.short",
+  "3 日志尾 WARNING / ERROR / 超时 / 接手 / 推送；退出码 0 但没做事",
+  "4 清单 A 板块和题材构成、连续天数分布",
+  "5 近期清单真值（买得到口径）",
+  "6 push_status、regime_10d 极端值",
+  "7 AI 用量警戒线"
+ ],
+ "findings": [
+  {
+   "severity": "正常",
+   "where": "out_breakout/run_meta.json + state/sent 标记 + out_breakout/mail_sent.json",
+   "evidence": "run_meta.date=2026-12-25，dry=false，sent_marker=true；mail_sent.date=2026-12-18；日志「起涨预测 2026-12-19 起不发邮件（local_run.NO_MAIL），只更新面板」「SKIP_MAIL 已设」「已推送: sent: breakout 2026-12-25」",
+   "why": "local_run 第 1588 行在 quiet（NO_MAIL）时不看 mail_sent.json 也推 sent 标记，标记里写 mail:false。所以 mail_sent 停在 12-18 是设计如此，不算漏发。"
+  },
+  {
+   "severity": "正常",
+   "where": "out_pullback/run_meta.json（长期调整突破）",
+   "evidence": "run_meta.date=2026-12-07，sent_marker=false，日志最后一次 2026-12-08T05:49 exit=0",
+   "why": "12-07 用户停用了这条线（local_run.STOPPED），计划任务也已注销，日期不更新是预期。"
+  },
+  {
+   "severity": "正常",
+   "where": "breakout/daily.py 打分 + state/breakout/score_stats.jsonl",
+   "evidence": "≥97 分 62 只（score_stats 12-25）。60 日内多数日子在 13~62 之间，极端日有 372 / 630 / 925 / 1791。n_ok 5018（近 30 天 5017~5045）。rejected 336 = 5354-5018，short_excluded 0，refit_rejected=false，drift_note 为空",
+   "why": "62 落在 60 日分布的上沿，和 10-15 那天持平，不算漂移。run_meta 的 n_qualified=null 是 ret20 规则下有意不写（daily.py 第 1141 行），score_stats 里那份是模型影子口径，两处并不矛盾。"
+  },
+  {
+   "severity": "正常",
+   "where": "state/breakout/model.json + refit_status.json",
+   "evidence": "fit_date=2026-12-08，日志「17 天前，49 个特征」；refit accepted=true（新 top10 0.257 对旧 0.192）",
+   "why": "17 天，没到 30 天期限，当天不该重训，实际也没重训（「用已有模型」）。"
+  },
+  {
+   "severity": "正常",
+   "where": "state/breakout/update_status.json",
+   "evidence": "short 23 只全在 new_codes 里（新股 23 只）；missing 0；merge_check expected=target_rows=5552，lost 0；覆盖 99.7%，对前一日 100.1%",
+   "why": "新股不计入 50 只的上限，日线已经补到 2026-12-25。"
+  },
+  {
+   "severity": "注意",
+   "where": "日志 STEP 2→3 之间的 breakout/build.py 建表",
+   "evidence": "「共同起点 2023-04-18 砍掉了 69 个交易日（全期最大 5560 只，起点当天 5008 只）。砍得这么多要核一下是不是该跑 backfill --stage refresh 把起点对齐」",
+   "why": "这条提示不影响今天打分（用的是已有模型），但会让下次重训的训练窗口少 69 天。光凭这份材料看不出它是今天才出现还是天天都有。"
+  },
+  {
+   "severity": "正常",
+   "where": "日志时间戳 04:36~04:51 夹在 17:36~17:51 之间",
+   "evidence": "「04:36:47 日线 5124119 行」…「04:51:17 有效样本 3980952 行，总用时 14.5 分钟」，后面接「17:51:28 起涨预测常量覆盖生效」",
+   "why": "build.py 的日志按本机美东时间记，是教训 39 写明的例外，不是时钟错。整条流程从 17:36 到 17:57 是连续的，没有超时、接手或报错。"
+  },
+  {
+   "severity": "注意",
+   "where": "out_breakout/list_a.json 题材构成",
+   "evidence": "板块：主板 7（002268、603080、000573、002017、603009、603232、000888），科创 3（688489、688651、688577），创业板 / 北交所 0。题材：三未信安、电科网安、盛邦安全、东信和平、格尔软件 5 只同属网络安全 / 密码；连续天数 13 / 11 / 7 / 5 / 3 / 3 / 2 / 2 / 1 / 1，n_streak3=6 和明细对得上",
+   "why": "板块不算集中，但一半名额落在同一个题材上，等于这一份清单主要押一个方向。规则排序本来就会这样，当天结果没有算错。"
+  },
+  {
+   "severity": "注意",
+   "where": "state/breakout/truth（truth_recent_lists）",
+   "evidence": "12-10~12-25 共 12 份，bars 0~11，全部 final=false，hit_rate_open 都是 null；累计 truth_by.all 438 只命中 12.3%，口径没标明；北交所 0/22",
+   "why": "这次给的材料里没有已经满 20 根的清单，第 5 项（买得到口径命中对比基准）这次核对不了。"
+  },
+  {
+   "severity": "注意",
+   "where": "state/regime_daily.jsonl 2026-12-25",
+   "evidence": "adv_share 0.132，跌停 102（前 9 天 14~46），涨停 30，ret_median -3.209%；12-22、12-23 中位分别 -1.47%、-2.43%；成交额 12244 亿，5 日均值 13074 亿",
+   "why": "这是 10 天里最极端的一天：跌停数是前 9 天最高值的两倍多。清单按 20 日涨幅选，A 里的票都是前期涨得最多的，碰上普跌日、高位题材回撤，次日的买得到口径可能明显偏离历史成绩。这是市场情况，不是流水线出错。"
+  },
+  {
+   "severity": "正常",
+   "where": "state/push_status.json、state/ai_usage.jsonl",
+   "evidence": "push ok=true，at 2026-12-25T17:57:51；AI 今天 $0 / 0 次，本月 $16.04 / 17 次，警戒线 10 / 100",
+   "why": "推送正常，用量远低于警戒线。今天计数为 0，是因为本次复盘就是 sent 之后 ai_review 的第一次调用。12-25 是周五，接下来还会跑一次 --weekly。"
+  }
+ ],
+ "proposals": [
+  {
+   "type": "process",
+   "title": "核一下「共同起点砍掉 69 天」是不是天天出现",
+   "detail": "看 tools/local_flow_breakout*.log 近 10 天有没有同一句提示、天数有没有变。如果一直是 69 天、起点固定在 2023-04-18，就是表头那段覆盖不齐（2023-01 起只有两三百只票），属于常态，可以在 CLAUDE.md 里注明；如果天数在涨，就在下次模型到期前手动跑一次 backfill --stage refresh。",
+   "expected_effect": "分清这是常态还是在恶化，避免下次重训的训练窗口悄悄变短。",
+   "risk": "refresh 要全量重拉新浪，耗时长，必须避开 16:30~18:30。",
+   "how_to_verify": "Grep 日志里的「共同起点」和「砍掉了」，看各天的数字。"
+  },
+  {
+   "type": "code",
+   "title": "复盘材料的真值部分带上最近几份已满 20 根的清单",
+   "detail": "tools/ai_review.py 组装材料时，truth_recent_lists 现在只取最近 12 份，正好全没满 20 根。改成另外附上最近 5 份 final=true 的清单（hit_rate_open、base_open_final），每日复盘的第 5 项就有数可核。",
+   "expected_effect": "每天都能拿买得到口径的命中和同期基准做对比。",
+   "risk": "材料会变长一点，花费增加很少。",
+   "how_to_verify": "下一次每日复盘的材料里能看到 final=true 且 hit_rate_open 不是 null 的行。"
+  },
+  {
+   "type": "process",
+   "title": "复盘核对邮件这一项时以 sent 标记里的 mail 字段为准",
+   "detail": "NO_MAIL 期间 out_breakout/mail_sent.json 会一直停在 12-18。核对清单第 1 项改成：sent 标记 mail=false 并且日志有「SKIP_MAIL 已设」就算通过，不再要求 mail_sent.date 等于目标日。",
+   "expected_effect": "避免每天把停发邮件误报成漏发。",
+   "risk": "无",
+   "how_to_verify": "下一次复盘不再把 mail_sent 日期不一致列成问题。"
+  }
+ ]
+}

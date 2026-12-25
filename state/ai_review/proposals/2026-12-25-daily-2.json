@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-25-daily-2",
+ "date": "2026-12-25",
+ "status": "pending",
+ "created": "2026-12-25T17:58:50+08:00",
+ "type": "code",
+ "title": "复盘材料的真值部分带上最近几份已满 20 根的清单",
+ "detail": "tools/ai_review.py 组装材料时，truth_recent_lists 现在只取最近 12 份，正好全没满 20 根。改成另外附上最近 5 份 final=true 的清单（hit_rate_open、base_open_final），每日复盘的第 5 项就有数可核。",
+ "expected_effect": "每天都能拿买得到口径的命中和同期基准做对比。",
+ "risk": "材料会变长一点，花费增加很少。",
+ "how_to_verify": "下一次每日复盘的材料里能看到 final=true 且 hit_rate_open 不是 null 的行。"
+}
