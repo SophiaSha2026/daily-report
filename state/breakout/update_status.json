@@ -1,11 +1,10 @@
 {
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "requested": 5584,
-  "appended": 5550,
-  "stale": 9,
-  "newcodes": 22,
+  "appended": 5551,
+  "stale": 8,
+  "newcodes": 21,
   "new_codes": [
-    "001246",
     "001381",
     "301569",
     "301639",
@@ -28,12 +27,12 @@
     "920309",
     "920319"
   ],
-  "refetch": 10,
-  "refetch_only": 3,
+  "refetch": 17,
+  "refetch_only": 4,
   "missing": 0,
   "missing_codes": [],
-  "prev_n": 5552,
-  "covered": 5553,
+  "prev_n": 5554,
+  "covered": 5555,
   "closed": true,
   "short": [
     "001381",
@@ -63,8 +62,8 @@
   "ok": true,
   "merge_check": {
     "ok": true,
-    "expected": 5554,
-    "target_rows": 5554,
+    "expected": 5555,
+    "target_rows": 5555,
     "lost": 0,
     "lost_codes": []
   }

@@ -3,90 +3,90 @@
     "code":"002268",
     "name":"电科网安",
     "score":100.0,
-    "ret20":1.3668417104,
+    "ret20":1.233357194,
     "streak":13,
-    "close":31.55,
+    "close":31.2,
     "board":"main"
   },
   {
     "code":"688489",
     "name":"三未信安",
     "score":100.0,
-    "ret20":0.8490566038,
+    "ret20":0.8429608128,
     "streak":13,
-    "close":58.8,
+    "close":63.49,
     "board":"star"
   },
   {
     "code":"603080",
     "name":"新疆火炬",
     "score":100.0,
-    "ret20":1.0010775862,
-    "streak":9,
-    "close":37.14,
+    "ret20":0.6371204701,
+    "streak":10,
+    "close":33.43,
     "board":"main"
   },
   {
     "code":"000573",
     "name":"粤宏远Ａ",
     "score":100.0,
-    "ret20":1.0734908136,
-    "streak":5,
-    "close":7.9,
+    "ret20":0.8324742268,
+    "streak":6,
+    "close":7.11,
     "board":"main"
   },
   {
     "code":"002017",
     "name":"东信和平",
     "score":100.0,
-    "ret20":0.853765324,
-    "streak":5,
-    "close":21.17,
+    "ret20":0.7878275571,
+    "streak":6,
+    "close":21.15,
     "board":"main"
   },
   {
     "code":"000888",
     "name":"峨眉山Ａ",
     "score":100.0,
-    "ret20":1.1648148148,
-    "streak":3,
-    "close":23.38,
+    "ret20":0.9825046041,
+    "streak":4,
+    "close":21.53,
     "board":"main"
   },
   {
     "code":"603232",
     "name":"格尔软件",
     "score":100.0,
-    "ret20":0.8240549828,
-    "streak":3,
-    "close":26.54,
+    "ret20":0.6002498438,
+    "streak":4,
+    "close":25.62,
     "board":"main"
   },
   {
     "code":"002212",
     "name":"天融信",
     "score":100.0,
-    "ret20":0.7733564014,
-    "streak":2,
-    "close":10.25,
+    "ret20":0.6741573034,
+    "streak":3,
+    "close":10.43,
     "board":"main"
-  },
-  {
-    "code":"688435",
-    "name":"英方软件",
-    "score":100.0,
-    "ret20":0.6894623656,
-    "streak":1,
-    "close":39.28,
-    "board":"star"
   },
   {
     "code":"300258",
     "name":"精锻科技",
     "score":100.0,
-    "ret20":0.6388557807,
+    "ret20":0.6333333333,
+    "streak":2,
+    "close":13.72,
+    "board":"chinext"
+  },
+  {
+    "code":"300674",
+    "name":"宇信科技",
+    "score":100.0,
+    "ret20":0.5890125174,
     "streak":1,
-    "close":13.75,
+    "close":22.85,
     "board":"chinext"
   }
 ]
