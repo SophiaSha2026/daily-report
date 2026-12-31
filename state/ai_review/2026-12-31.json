@@ -1,0 +1,103 @@
+{
+ "kind": "daily",
+ "date": "2026-12-31",
+ "at": "2026-12-31T17:09:17+08:00",
+ "usd": 0.955,
+ "severity": "注意",
+ "summary": "2026-12-31 起涨预测按时跑完：目标日对得上、正式运行（不是试跑）、sent 标记已推送。按设计（NO_MAIL）只更新面板不发信，长期调整突破停用后不跑，没有判「严重」的项。注意项有三条：一是补日线记账里 300212 被记了两次，filled 4 只、实际 3 只；二是材料里最近 12 份清单都没满 20 根，看不到当期命中率和基准的对比；三是清单 A 有 6/10 是网络安全 / 金融 IT 一类题材。",
+ "checked": [
+  "1 run_meta.date / dry / mail_sent / sent_marker（两条线）",
+  "2 n_qualified / n_ok / rejected / short_excluded 对照 score_stats_60d；refit_rejected / drift_note；model.fit_date 距今；update_status.short",
+  "3 日志尾：WARNING / ERROR / 超时 / 接手 / 推送；产物日期",
+  "4 清单 A 板块构成与连续天数分布",
+  "5 真值：truth_recent_lists 与 truth_by",
+  "6 push_status、regime_10d",
+  "7 ai_usage 日 / 月警戒线"
+ ],
+ "findings": [
+  {
+   "severity": "正常",
+   "where": "out_breakout/run_meta.json + state/sent 标记（起涨预测）",
+   "evidence": "run_meta.date=2026-12-31（目标日），dry=false，sent_marker=true；push_status 17:08:11「已推送: sent: breakout 2026-12-31 [local]」。mail_sent.json 停在 2026-12-18",
+   "why": "mail_sent 停在 12-18 是 local_run.NO_MAIL 造成的（12-19 起停邮件），日志 17:03:14「2026-12-19 起不发邮件」、17:08:07「SKIP_MAIL 已设」。当天「跑完了」的判据靠 sent 标记，已满足"
+  },
+  {
+   "severity": "正常",
+   "where": "out_pullback/run_meta.json（长期调整突破）",
+   "evidence": "run_meta.date=2026-12-07，sent_marker=false，最后一次日志是 2026-12-08 05:49",
+   "why": "12-07 停用（local_run.STOPPED），计划任务已注销，目标日没有产物是应该的"
+  },
+  {
+   "severity": "正常",
+   "where": "breakout run_meta / score_stats_60d / refit_status / model.json",
+   "evidence": "n_ok 5003（前 5 天 5005~5018），rejected 337 = 5340-5003，short_excluded 0；score_stats 当天 n_qualified 60（近 20 天 20~154）、top10_p_mean 0.416；refit_rejected=false，drift_note 空；fit_date 2026-12-08，23 天",
+   "why": "run_meta.n_qualified=null 是有意的：daily.py:1141 在 RANK_RULE=ret20 时写 None，监控数值在 score_stats 里。模型 2027-01-07 前后到期，今天不该重训，也没有重训（日志「用已有模型 23 天前」）"
+  },
+  {
+   "severity": "注意",
+   "where": "state/breakout/update_status.json；src/breakout/backfill.py:852/860",
+   "evidence": "short 里 \"300212\" 出现两次（共 24 项，去重后 23 项）；filled=4，filled_codes=[300212,300212,301110,301687]；日志一处写「4 只除权票…用腾讯快照补」，另一处写「另有 3 只已用快照补了当天」",
+   "why": "当天没有触发快照重打（missing 0），重复只能来自 _scan_snapshot 同一只票走了两条整段重拉路径（除权和停牌缺口 / 股本漂移，后两条不 continue）。upd2 分片会因此写两行。merge_check expected=target_rows=5557、lost 0，所以当天日线和清单都没错，只是计数口径前后对不上"
+  },
+  {
+   "severity": "注意",
+   "where": "STEP 2 特征重建日志（build.py）",
+   "evidence": "「共同起点 2023-04-18 砍掉了 69 个交易日（全期最大 5564 只，起点当天 5008 只）。砍得这么多要核一下是不是该跑 backfill --stage refresh」",
+   "why": "这是代码自己打出的待核提示，对当天清单没有影响（规则排序只用 ret20）。日志时间 03:45 是 build.py 按本机时间记的，属于文档写明的例外"
+  },
+  {
+   "severity": "正常",
+   "where": "日志尾（run_local breakout）",
+   "evidence": "16:44:02 启动 → 17:08:11 推送 sent，全程 24 分钟；没有 ERROR、超时、接手、推送失败；20 只没拉到目标日的全是新股（日志「其中新股 20 只」）",
+   "why": "产物日期、合并覆盖（5557 行，前一日的 100.0%）都对得上，没有「退出码 0 但没做事」的迹象"
+  },
+  {
+   "severity": "注意",
+   "where": "out_breakout/list_a.json",
+   "evidence": "板块：main 5 / chinext 3 / star 2；6/10 是同一类题材：电科网安、三未信安、东信和平、天融信、宇信科技、英方软件。连续天数 13,13,7,7,5,4,3,2,1,1，n_streak3=7 和清单对得上；ret20 最高 峨眉山Ａ +123.8%、电科网安 +115.0%",
+   "why": "按板块不算集中，按题材高度集中，当天 10 只的走势会高度同步。规则排序本身没错"
+  },
+  {
+   "severity": "注意",
+   "where": "truth_recent_lists / truth_by",
+   "evidence": "12-16~12-31 共 12 份清单 final 全是 false（bars 0~11），hit_rate_open 和 base_open_final 全是 null；truth_by.all n=469、命中 11.5%（CI 8.9%~14.7%），没注明口径，也没有基准；北交所 0/22",
+   "why": "材料里没有一份已定真值的清单，没法按买得到口径和同期基准比，第 5 项实际上核不了"
+  },
+  {
+   "severity": "正常",
+   "where": "push_status / regime_10d",
+   "evidence": "push ok @17:08:11。当天上涨家数占比 85.3%，中位涨幅 +1.62%，涨停 81 / 跌停 27，成交 13100 亿（比 5 日均量高 9.0%）。10 天里最极端的是 12-25：跌停 102，中位 -3.21%，上涨占比 13.2%",
+   "why": "当天没有极端值。base20 全是 null，因为近 20 天还没满 20 根，是正常的"
+  },
+  {
+   "severity": "正常",
+   "where": "ai_usage",
+   "evidence": "today 0 美元 / 0 次；month 16.96 / 100 美元，warn=false",
+   "why": "没有超过警戒线"
+  }
+ ],
+ "proposals": [
+  {
+   "type": "code",
+   "title": "整段重拉名单去重",
+   "detail": "src/breakout/backfill.py：_scan_snapshot 返回的 r[\"refetch\"] 在第 804 行之后按出现顺序去重（dict.fromkeys），让 short、fill、filled_codes、「需整段重拉 N」的计数都基于唯一代码，upd2 分片里同一只票也不会写两行。",
+   "expected_effect": "update_status 的 short / filled 和日志两处计数一致（今天应是 23 / 3），upd2 不再有重复行",
+   "risk": "低。merge_check 已证明最终日线没有重复。要注意 local_run 数 50 只上限时用的是 short 减 filled_codes，去重后结果不变",
+   "how_to_verify": "selftest_breakout 加一条用例：同一代码同时命中除权和停牌缺口，断言 short 里只出现一次；再看下一个交易日 update_status 里 filled 是否等于 len(set(filled_codes))"
+  },
+  {
+   "type": "process",
+   "title": "每日复盘材料补上已定真值的清单",
+   "detail": "生成复盘 JSON 时，truth_recent_lists 除了最近 12 份，再加最近 5 份 final=true 的清单（带 hit_rate_open、base_open_final）；truth_by 标明是收盘口径还是买得到口径。",
+   "expected_effect": "第 5 项每天都能实际比较命中率和同期基准，不会整栏都是 null",
+   "risk": "只改材料，不碰生产流程"
+  },
+  {
+   "type": "process",
+   "title": "起涨预测的发信核对改看 sent 标记里的 mail 字段",
+   "detail": "NO_MAIL 期间 mail_sent.json 会一直停在 2026-12-18。复盘第 1 项对起涨预测改成核对 state/sent/breakout_<日>.json 的 mail:false，加上日志里「SKIP_MAIL 已设」那一行；长期调整突破在 STOPPED 里时整项跳过。",
+   "expected_effect": "不会再把停邮件的设计行为当成「mail_sent 日期对不上」去追查",
+   "risk": "恢复邮件后要记得把这条改回去"
+  }
+ ]
+}

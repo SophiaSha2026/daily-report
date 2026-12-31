@@ -1,0 +1,11 @@
+{
+ "id": "2026-12-31-daily-3",
+ "date": "2026-12-31",
+ "status": "pending",
+ "created": "2026-12-31T17:09:17+08:00",
+ "type": "process",
+ "title": "起涨预测的发信核对改看 sent 标记里的 mail 字段",
+ "detail": "NO_MAIL 期间 mail_sent.json 会一直停在 2026-12-18。复盘第 1 项对起涨预测改成核对 state/sent/breakout_<日>.json 的 mail:false，加上日志里「SKIP_MAIL 已设」那一行；长期调整突破在 STOPPED 里时整项跳过。",
+ "expected_effect": "不会再把停邮件的设计行为当成「mail_sent 日期对不上」去追查",
+ "risk": "恢复邮件后要记得把这条改回去"
+}

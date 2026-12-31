@@ -1,0 +1,12 @@
+{
+ "id": "2026-12-31-daily-1",
+ "date": "2026-12-31",
+ "status": "pending",
+ "created": "2026-12-31T17:09:17+08:00",
+ "type": "code",
+ "title": "整段重拉名单去重",
+ "detail": "src/breakout/backfill.py：_scan_snapshot 返回的 r[\"refetch\"] 在第 804 行之后按出现顺序去重（dict.fromkeys），让 short、fill、filled_codes、「需整段重拉 N」的计数都基于唯一代码，upd2 分片里同一只票也不会写两行。",
+ "expected_effect": "update_status 的 short / filled 和日志两处计数一致（今天应是 23 / 3），upd2 不再有重复行",
+ "risk": "低。merge_check 已证明最终日线没有重复。要注意 local_run 数 50 只上限时用的是 short 减 filled_codes，去重后结果不变",
+ "how_to_verify": "selftest_breakout 加一条用例：同一代码同时命中除权和停牌缺口，断言 short 里只出现一次；再看下一个交易日 update_status 里 filled 是否等于 len(set(filled_codes))"
+}
